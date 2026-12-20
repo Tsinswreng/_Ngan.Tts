@@ -1,4 +1,4 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 [Doc($$"""
 「沒有依賴注入也要能造出自己」這條約定的介面。

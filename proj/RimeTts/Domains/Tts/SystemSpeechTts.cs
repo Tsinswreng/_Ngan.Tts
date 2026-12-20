@@ -1,9 +1,9 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
 using System.Globalization;
 using System.Speech.Synthesis;
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 Windows 自帶的離線 TTS（SAPI）：把文本合成成 wav 檔。

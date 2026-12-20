@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
 [Doc($$"""
 一次語音合成請求。

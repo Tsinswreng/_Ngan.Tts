@@ -1,4 +1,4 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 using Microsoft.Extensions.DependencyInjection;
 

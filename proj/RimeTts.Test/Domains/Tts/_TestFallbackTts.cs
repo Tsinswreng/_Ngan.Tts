@@ -1,7 +1,7 @@
-using RimeTts.Domains.Tts;
+using Ngan.Tts.Domains.Tts;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Tts;
+namespace Ngan.Tts.Test.Domains.Tts;
 
 [Doc($$"""
 {{nameof(FallbackTts)}} 的測試類主檔：只串起各分片。

@@ -1,9 +1,9 @@
 using Tsinswreng.CsKeyNode;
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Tts;
+using Ngan.Tts.Domains.Tts;
 
-namespace RimeTts.Test.Domains.Tts;
+namespace Ngan.Tts.Test.Domains.Tts;
 
 public partial class TestFallbackTts{
 

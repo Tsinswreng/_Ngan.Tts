@@ -1,21 +1,21 @@
 using Tsinswreng.CsSh;
 using static Tsinswreng.CsSh.ShGlobal;
 
-namespace RimeTts.Scripts;
+namespace Ngan.Tts.Scripts;
 
 // PubWinAot 的流程實現。聲明見 PubWinAot.cs。
 internal static partial class PubWinAot{
 
 	[Doc("要發布的專案；相對於倉庫根。")]
-	const str CliCsprojRelPath = "proj/RimeTts.Cli/RimeTts.Cli.csproj";
+	const str CliCsprojRelPath = "proj/Ngan.Tts.Cli/Ngan.Tts.Cli.csproj";
 
 	[Doc(@"沒給 `-Out` 時的產物目錄：`dotnet publish` 的標準位置
 	（`bin/Release/<tfm>/win-x64/publish`）。*不自己另開目錄*——產物放在建置輸出裡，
 	要帶走的時候再由呼叫方用 `-Out` 指定。")]
-	const str DfltPublishRelPath = "proj/RimeTts.Cli/bin/Release/net11.0-windows/win-x64/publish";
+	const str DfltPublishRelPath = "proj/Ngan.Tts.Cli/bin/Release/net11.0-windows/win-x64/publish";
 
 	[Doc("產物 exe 的檔名。")]
-	const str ExeName = "RimeTts.Cli.exe";
+	const str ExeName = "Ngan.Tts.Cli.exe";
 
 	internal static async partial Task Main(ISCtx Ctx, CT Ct){
 		var Opts = ParseOpts(Ctx);
@@ -71,7 +71,7 @@ internal static partial class PubWinAot{
 			// 明確寫 false 而不是「不傳」——不傳會繼承 csproj 的條件，而那個條件由下面的屬性控制。
 			Args.Add("-p:PublishAot=false");
 		}else{
-			// 只被 RimeTts.Cli.csproj 解讀的屬性：不能用 -p:PublishAot=true，
+			// 只被 Ngan.Tts.Cli.csproj 解讀的屬性：不能用 -p:PublishAot=true，
 			// 那會傳染給被引用的 CsCore（netstandard2.0 目標不支援 AOT，NETSDK1207）。
 			Args.Add("-p:AotPub=true");
 		}
@@ -96,7 +96,7 @@ internal static partial class PubWinAot{
 		Echo($"  directory: {Opts.OutDir}");
 		Echo($"  size: {Bytes / 1024.0 / 1024.0:0.0} MiB");
 		// 提醒而非代辦：程式首次啟動會自己生成樣例配置，我們不預先塞一份（免得看起來像已配置好）。
-		Echo("  首次執行會在同目錄生成 rimetts.jsonr，填好 Translator.ApiKey 後再啟動。");
+		Echo("  首次執行會在同目錄生成 Ngan.Tts.jsonr，填好 Translator.ApiKey 後再啟動。");
 		await Task.CompletedTask;
 		return NIL;
 	}

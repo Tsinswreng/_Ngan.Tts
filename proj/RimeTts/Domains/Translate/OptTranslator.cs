@@ -1,6 +1,6 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 
 [Doc($$"""
 翻譯（LLM）設定。

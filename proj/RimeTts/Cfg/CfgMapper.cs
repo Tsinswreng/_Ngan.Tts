@@ -1,14 +1,14 @@
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 using Tsinswreng.CsCfg;
 using Tsinswreng.CsKeyNode;
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Translate;
-using RimeTts.Domains.Typing;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Translate;
+using Ngan.Tts.Domains.Typing;
 
 [Doc($$"""
 把配置樹映射成業務用的選項物件。

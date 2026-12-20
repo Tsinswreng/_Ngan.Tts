@@ -1,7 +1,7 @@
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Seg;
+using Ngan.Tts.Domains.Seg;
 
-namespace RimeTts.Test.Domains.Seg;
+namespace Ngan.Tts.Test.Domains.Seg;
 
 public partial class TestSentenceBuffer{
 

@@ -1,7 +1,7 @@
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Translate;
 
-namespace RimeTts.Test.Domains.Translate;
+namespace Ngan.Tts.Test.Domains.Translate;
 
 [Doc($$"""
 {{nameof(LlmPrompts)}} 與出廠語言提示詞的測試類主檔。

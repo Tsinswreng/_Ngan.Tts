@@ -1,7 +1,7 @@
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Cfg;
+namespace Ngan.Tts.Test.Domains.Cfg;
 
 [Doc($$"""
 配置映射的測試類主檔：只串起各分片。

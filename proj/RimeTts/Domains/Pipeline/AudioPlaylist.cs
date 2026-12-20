@@ -1,8 +1,8 @@
-namespace RimeTts.Domains.Pipeline;
+namespace Ngan.Tts.Domains.Pipeline;
 
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
-using RimeTts.Domains.Tts;
+using Ngan.Tts.Domains.Tts;
 
 [Doc($$"""
 播放隊列裡的一項：某個語言的最終音頻（或一個還在進行中的生成工作）。
@@ -34,7 +34,7 @@ public record AudioJob{
 
 *為何順序能保證*：入隊順序就是播放順序；而 {{nameof(Add)}} 的呼叫順序由兩層保證——
 語言順序（{{nameof(SentenceFanout)}} 按配置逐個 `Add`）與句子順序
-（`RimeTtsPipeline` 的唯一句子消費循環逐句跑 {{nameof(ISentenceFanout.RunAsync)}}）。
+（`Ngan.TtsPipeline` 的唯一句子消費循環逐句跑 {{nameof(ISentenceFanout.RunAsync)}}）。
 本類不去重排、也不排序——順序是呼叫方的責任，這樣它才能表達「先英後日」這種語義。
 
 *超時為何按音頻長度算*：固定超時要嘛把長句切掉、要嘛讓取消後還要空等。

@@ -1,6 +1,6 @@
-namespace RimeTts.Domains.Typing;
+namespace Ngan.Tts.Domains.Typing;
 
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 [Doc($$"""
 Lua 插件送來的事件種類。

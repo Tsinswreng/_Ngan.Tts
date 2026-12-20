@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 出廠的 LLM 提示詞。

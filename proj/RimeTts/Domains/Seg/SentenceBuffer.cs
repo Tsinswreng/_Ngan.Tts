@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Seg;
+namespace Ngan.Tts.Domains.Seg;
 
 [Doc($$"""
 把逐次上屏的文字累積成一句。

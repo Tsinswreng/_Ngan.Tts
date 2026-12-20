@@ -1,4 +1,4 @@
-namespace RimeTts.Scripts;
+namespace Ngan.Tts.Scripts;
 
 using Tsinswreng.CsSh;
 
@@ -7,10 +7,10 @@ using Tsinswreng.CsSh;
 
 *與 {{nameof(TestAotWin)}} 的分工*：那一個是「AOT 之後測試還過不過」的自檢，
 跑完就丟；本命令產出的是**要交出去的那一份**：一個自包含目錄，
-目標機器不必裝 .NET runtime，也不必裝 RimeTts 的任何依賴。
+目標機器不必裝 .NET runtime，也不必裝 Ngan.Tts 的任何依賴。
 
 *為何發布的是宿主而不是業務程序集*：業務程序集是類庫，編不成 exe。
-入口是 `proj/RimeTts.Cli`，它的 `-p:AotPub=true` 只打開這一個專案的 AOT
+入口是 `proj/Ngan.Tts.Cli`，它的 `-p:AotPub=true` 只打開這一個專案的 AOT
 （理由見該 csproj 的條件區塊）。
 
 *已知限制：離線 TTS（SAPI）在 AOT 下很可能不可用*。ILC 會明確報告
@@ -21,10 +21,10 @@ using Tsinswreng.CsSh;
 
 用法：
 ```sh
-dotnet run --project proj/RimeTts.Scripts -- PubWinAot
-dotnet run --project proj/RimeTts.Scripts -- PubWinAot -Out D:\tmp\rimetts
-dotnet run --project proj/RimeTts.Scripts -- PubWinAot -NoAot
-dotnet run --project proj/RimeTts.Scripts -- PubWinAot -DryRun
+dotnet run --project proj/Ngan.Tts.Scripts -- PubWinAot
+dotnet run --project proj/Ngan.Tts.Scripts -- PubWinAot -Out D:\tmp\Ngan.Tts
+dotnet run --project proj/Ngan.Tts.Scripts -- PubWinAot -NoAot
+dotnet run --project proj/Ngan.Tts.Scripts -- PubWinAot -DryRun
 ```
 """)]
 internal static partial class PubWinAot{
@@ -58,7 +58,7 @@ internal static partial class PubWinAot{
 internal sealed partial class OptPub{
 
 	[Doc(@"產物目錄。空串＝不傳 `-o`，由 SDK 放到它自己的 publish 目錄
-	（`proj/RimeTts.Cli/bin/Release/net11.0-windows/win-x64/publish`）；
+	（`proj/Ngan.Tts.Cli/bin/Release/net11.0-windows/win-x64/publish`）；
 	只有明確要帶去別處時才給這個參數。")]
 	public str OutDir{get;set;} = "";
 

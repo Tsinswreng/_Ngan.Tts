@@ -1,7 +1,7 @@
-using RimeTts.Domains.Seg;
+using Ngan.Tts.Domains.Seg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Seg;
+namespace Ngan.Tts.Test.Domains.Seg;
 
 [Doc($$"""
 {{nameof(SentenceBuffer)}} 的測試類主檔：只取被測對象、串起各分片。

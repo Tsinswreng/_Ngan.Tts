@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Json;
+namespace Ngan.Tts.Infra.Json;
 
 using Tsinswreng.CsCfg.Json;
 using Tsinswreng.CsJsonr;

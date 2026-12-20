@@ -1,6 +1,6 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 假應用儲存區：回一個固定的目錄，讓「空輸出目錄解析成預設位置」這條分支可以斷言。

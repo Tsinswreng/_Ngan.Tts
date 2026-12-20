@@ -1,7 +1,7 @@
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Cfg;
+namespace Ngan.Tts.Test.Domains.Cfg;
 
 [Doc($$"""
 本分片測 {{nameof(CfgMapper)}} 的五個映射入口：配置樹 → 選項物件。

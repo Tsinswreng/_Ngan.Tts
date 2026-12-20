@@ -1,7 +1,7 @@
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Cfg;
+namespace Ngan.Tts.Test.Domains.Cfg;
 
 [Doc($$"""
 本分片測 {{nameof(CfgSample)}}：程式吐出來的那份樣例配置。

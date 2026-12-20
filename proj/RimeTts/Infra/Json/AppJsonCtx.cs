@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Json;
+namespace Ngan.Tts.Infra.Json;
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -12,9 +12,9 @@ using Tsinswreng.CsJsonr;
 直接在執行期拋例外。凡是要以型別往返的 DTO 都必須登記，否則症狀是
 「本機 debug 正常、AOT 發佈後才炸」。
 
-*登記清單不在這裡*：`[JsonSerializable]` 由 `proj/RimeTts.Scripts` 的 `GenAppJsonCtx`
+*登記清單不在這裡*：`[JsonSerializable]` 由 `proj/Ngan.Tts.Scripts` 的 `GenAppJsonCtx`
 掃描 {{nameof(IAppSerializable)}} 的實現者後生成到
-`proj/RimeTts/Tsinswreng.SrcGen/RimeTts.Gen.g.cs`。
+`proj/Ngan.Tts/Tsinswreng.SrcGen/Ngan.Tts.Gen.g.cs`。
 本檔只留「執行期選項」。
 **STJ 源生成器不支援把 `[JsonSerializable]` 分散到多個 partial 宣告**，
 所以那批標註必須集中在生成檔的同一個宣告上。

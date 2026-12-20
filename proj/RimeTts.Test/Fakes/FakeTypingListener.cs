@@ -1,11 +1,11 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Domains.Typing;
+using Ngan.Tts.Domains.Typing;
 
 [Doc($$"""
 假監聽器：不碰檔案系統，由測試直接觸發 {{nameof(CommitReceived)}}。
 
-*為何需要*：`RimeTtsPipeline` 的輸入側契約是 {{nameof(ITypingListener)}}，
+*為何需要*：`Ngan.TtsPipeline` 的輸入側契約是 {{nameof(ITypingListener)}}，
 用假監聽器才能在不部署 Rime 插件的前提下餵上屏。
 """)]
 public class FakeTypingListener : ITypingListener{

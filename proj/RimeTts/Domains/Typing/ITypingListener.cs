@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Typing;
+namespace Ngan.Tts.Domains.Typing;
 
 [Doc($$"""
 使用者打字監聽器。

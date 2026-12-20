@@ -1,7 +1,7 @@
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Cfg;
+namespace Ngan.Tts.Test.Domains.Cfg;
 
 public partial class TestCfg{
 
@@ -47,7 +47,7 @@ public partial class TestCfg{
 
 	[Doc("造一個配置來源。")]
 	static Tsinswreng.CsCfg.ICfgReader MkCfg(str Jsonr){
-		return RimeTts.Infra.Json.JsonrCfg.FromText(Jsonr, "test");
+		return Ngan.Tts.Infra.Json.JsonrCfg.FromText(Jsonr, "test");
 	}
 
 	public partial void RegisterRead(){

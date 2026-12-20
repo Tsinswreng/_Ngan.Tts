@@ -1,4 +1,4 @@
-namespace RimeTts.Infra;
+namespace Ngan.Tts.Infra;
 
 [Doc($$"""
 應用儲存區的根目錄。
@@ -25,7 +25,7 @@ public static class I_GetBaseDirExtn{
 	#Rtn[拼好的絕對路徑。]
 	#Eg[
 		```cs
-		var LogPath = Di.GetRSvc<I_GetBaseDir>().Combine("logs", "RimeTts.log");
+		var LogPath = Di.GetRSvc<I_GetBaseDir>().Combine("logs", "Ngan.Tts.log");
 		```
 	]
 	""")]

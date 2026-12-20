@@ -1,12 +1,12 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Domains.Tts;
+using Ngan.Tts.Domains.Tts;
 
 [Doc($$"""
 假 TTS 服務（{{nameof(ITts)}}，非引擎）：可控延遲、可控失敗，並記錄呼叫順序。
 
 *與 {{nameof(FakeTtsEngine)}} 的分工*：引擎測的是 {{nameof(FallbackTts)}} 的換手；
-本假測的是 {{nameof(RimeTts.Domains.Pipeline.SentenceFanout)}} 的「等翻譯→合成」鏈，
+本假測的是 {{nameof(Ngan.Tts.Domains.Pipeline.SentenceFanout)}} 的「等翻譯→合成」鏈，
 故要能模擬「合成很慢」「合成拋異常」「合成被超時取消」這些時序。
 """)]
 public class FakeTts : ITts{

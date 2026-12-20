@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Log;
+namespace Ngan.Tts.Infra.Log;
 
 using System.Text;
 using Microsoft.Extensions.Logging;

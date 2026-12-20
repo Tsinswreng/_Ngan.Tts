@@ -1,7 +1,7 @@
-using RimeTts.Domains.Seg;
+using Ngan.Tts.Domains.Seg;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Seg;
+namespace Ngan.Tts.Test.Domains.Seg;
 
 [Doc($$"""
 本分片測 {{nameof(SentenceBuffer)}} 的三個成員：{{nameof(SentenceBuffer.Append)}}、

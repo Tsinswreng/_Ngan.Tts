@@ -1,7 +1,7 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
-using RimeTts.Cfg;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Cfg;
+using Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 文本轉語音的設定。

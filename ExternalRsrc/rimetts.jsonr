@@ -1,16 +1,16 @@
-// RimeTts 配置檔（jsonr 格式：JSON ＋ // 註釋 ＋ R"詞(…)詞" 原生字串）
+// Ngan.Tts 配置檔（jsonr 格式：JSON ＋ // 註釋 ＋ R"詞(…)詞" 原生字串）
 // 文字值用 R"詞(…)詞" 包起來的話，引號與換行都不必轉義；短值也可以照常用普通引號。
 // 改完存檔、重新啟動程式即生效。
 
 {
 	// 程式寫的那份配置檔（本工具目前沒有寫入者，保留這個位置給日後記住運行期發現的事實）
-	"RwCfgPath": "rimetts.Rw.jsonr",
+	"RwCfgPath": "Ngan.Tts.Rw.jsonr",
 
 	"FileInteractor": {
 		// Lua 插件把上屏事件寫進這個檔（整份覆寫）
-		"ContentFile": R"P(D:/Program Files/Rime/User_Data/rimetts_content.json)P",
+		"ContentFile": R"P(D:/Program Files/Rime/User_Data/Ngan.Tts_content.json)P",
 		// 本端監看這個檔；它一變就去讀上面的內容檔
-		"SignalFile": R"P(D:/Program Files/Rime/User_Data/rimetts_signal)P"
+		"SignalFile": R"P(D:/Program Files/Rime/User_Data/Ngan.Tts_signal)P"
 	},
 
 	"SentenceSeg": {

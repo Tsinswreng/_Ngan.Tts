@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 有上限的譯文快取（最近最少使用淘汰）。

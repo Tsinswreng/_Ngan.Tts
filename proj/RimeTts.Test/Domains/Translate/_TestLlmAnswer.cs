@@ -1,7 +1,7 @@
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Translate;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Translate;
+namespace Ngan.Tts.Test.Domains.Translate;
 
 [Doc($$"""
 {{nameof(LlmAnswerReader)}} 的測試類主檔：只串起各分片。

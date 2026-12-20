@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Os;
+namespace Ngan.Tts.Infra.Os;
 
 using System.ComponentModel;
 using System.Diagnostics;
@@ -76,7 +76,7 @@ public sealed class GlobalEscHook : IGlobalCancelHotkey{
 		}
 		Worker = new Thread(HookThreadMain){
 			IsBackground = true,
-			Name = "RimeTts.GlobalEscHook",
+			Name = "Ngan.Tts.GlobalEscHook",
 		};
 		Worker.Start();
 		// 等鉤子裝好（或失敗）再返回，否則呼叫方無法得知 Start 是否真的生效。

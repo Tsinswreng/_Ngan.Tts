@@ -1,7 +1,7 @@
-using RimeTts.Domains.Typing;
+using Ngan.Tts.Domains.Typing;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Typing;
+namespace Ngan.Tts.Test.Domains.Typing;
 
 [Doc($$"""
 {{nameof(FileTypingListener)}} 的測試類主檔：只串起各分片。

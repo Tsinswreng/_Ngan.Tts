@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Typing;
+using Ngan.Tts.Domains.Typing;
 
-namespace RimeTts.Test.Domains.Typing;
+namespace Ngan.Tts.Test.Domains.Typing;
 
 public partial class TestFileTypingListener{
 

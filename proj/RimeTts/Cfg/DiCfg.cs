@@ -1,4 +1,4 @@
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsCfg;

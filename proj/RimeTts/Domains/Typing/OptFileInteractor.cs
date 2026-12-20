@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Typing;
+namespace Ngan.Tts.Domains.Typing;
 
 [Doc($$"""
 Lua 插件與 C\# 之間的文件交互位置。

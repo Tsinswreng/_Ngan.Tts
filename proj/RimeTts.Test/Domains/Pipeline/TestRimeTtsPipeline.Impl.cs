@@ -1,18 +1,18 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Translate;
 
-namespace RimeTts.Test.Domains.Pipeline;
+namespace Ngan.Tts.Test.Domains.Pipeline;
 
-public partial class TestRimeTtsPipeline{
+public partial class TestNgan.TtsPipeline{
 
 	[Doc($$"""
 	造一條完整的假流水線：假監聽、真成句緩衝（假時鐘）、真扇出（假翻譯＋假合成）、真隊列（假播放）。
 	#Rtn[各部件；測試自己決定怎麼驅動它。]
 	""")]
-	static (RimeTtsPipeline Svc, Fakes.FakeTypingListener Listener, Fakes.FakeTimeProvider Time, Fakes.FakeAudioPlayer Player, Fakes.FakeTranslator Tr) Mk(
+	static (Ngan.TtsPipeline Svc, Fakes.FakeTypingListener Listener, Fakes.FakeTimeProvider Time, Fakes.FakeAudioPlayer Player, Fakes.FakeTranslator Tr) Mk(
 		params str[] Langs
 	){
 		var Listener = new Fakes.FakeTypingListener();
@@ -40,8 +40,8 @@ public partial class TestRimeTtsPipeline{
 			,NullLogger<SentenceFanout>.Instance
 		);
 		var Hotkey = new Fakes.FakeCancelHotkey();
-		var Svc = new RimeTtsPipeline(
-			Listener, Buffer, Fanout, Playlist, Hotkey, NullLogger<RimeTtsPipeline>.Instance
+		var Svc = new Ngan.TtsPipeline(
+			Listener, Buffer, Fanout, Playlist, Hotkey, NullLogger<Ngan.TtsPipeline>.Instance
 		);
 		return (Svc, Listener, Time, Player, Tr);
 	}

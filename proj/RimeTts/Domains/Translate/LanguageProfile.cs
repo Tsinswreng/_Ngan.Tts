@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 語言流水線裡的一個語言：要翻成哪種語言、用什麼提示詞、用哪些 TTS 引擎。

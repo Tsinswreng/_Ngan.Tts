@@ -1,4 +1,4 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 [Doc($$"""
 尚未 i18n 的文案佔位。

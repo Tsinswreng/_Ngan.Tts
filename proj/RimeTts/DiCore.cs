@@ -1,24 +1,24 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 using System.Net;
 using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Tsinswreng.CsJson;
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Translate;
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Typing;
-using RimeTts.Infra;
-using RimeTts.Cfg;
-using RimeTts.Infra.Json;
-using RimeTts.Infra.Os;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Translate;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Typing;
+using Ngan.Tts.Infra;
+using Ngan.Tts.Cfg;
+using Ngan.Tts.Infra.Json;
+using Ngan.Tts.Infra.Os;
 
 [Doc($$"""
 業務程序集的依賴注入裝配。
 
 *命名與寫法照文檔約定*：每個需要配 DI 的程序集各有 `Di<程序集>` 類，
-裡面是 `Setup<程序集>(this IServiceCollection z)`；這裡是 `RimeTts` 本體，故叫 {{nameof(DiCore)}}。
+裡面是 `Setup<程序集>(this IServiceCollection z)`；這裡是 `Ngan.Tts` 本體，故叫 {{nameof(DiCore)}}。
 
 *放什麼*：本程序集提供的全部服務——配置映射出來的選項、監聽器、翻譯器、合成與播放、
 流水線。宿主專屬的東西（儲存區、日誌出口）由 `DiCli` 註冊。
@@ -49,7 +49,7 @@ public static class DiCore{
 		var TrOpt = CfgMapper.MkTranslator(Cfg);
 		if(str.IsNullOrWhiteSpace(TrOpt.ApiKey)){
 			throw KeysErr.Cfg.ApiKeyEmpty.WithMsg(
-				Todo.I18n("配置缺少 Translator.ApiKey：請在 rimetts.jsonr 裡填上 LLM 接口密鑰。"));
+				Todo.I18n("配置缺少 Translator.ApiKey：請在 Ngan.Tts.jsonr 裡填上 LLM 接口密鑰。"));
 		}
 		var LangOpt = CfgMapper.MkLanguagePipeline(Cfg);
 		if(LangOpt.Languages is not { Count: > 0 }){
@@ -106,7 +106,7 @@ public static class DiCore{
 		z.AddSingleton<ISentenceBuffer, SentenceBuffer>();
 		z.AddSingleton<ISentenceFanout, SentenceFanout>();
 		z.AddSingleton<IGlobalCancelHotkey, GlobalEscHook>();
-		z.AddSingleton<ISvcRimeTts, RimeTtsPipeline>();
+		z.AddSingleton<ISvcNgan.Tts, Ngan.TtsPipeline>();
 
 		return z;
 	}

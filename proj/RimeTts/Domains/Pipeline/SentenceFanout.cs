@@ -1,9 +1,9 @@
-namespace RimeTts.Domains.Pipeline;
+namespace Ngan.Tts.Domains.Pipeline;
 
 using Microsoft.Extensions.Logging;
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Translate;
-using RimeTts.Infra;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Translate;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 把一句話變成「按配置順序、正在生成的若干段音頻」。
@@ -26,7 +26,7 @@ using RimeTts.Infra;
 故每一格的任務鏈都自己 catch 並回 null，而不是讓整句話失敗。
 
 *順序保證*：入隊順序就是語言順序（本方法同步循環 `Add`）；
-句子之間的順序由唯一的句子消費循環保證（見 `RimeTtsPipeline`）。
+句子之間的順序由唯一的句子消費循環保證（見 `Ngan.TtsPipeline`）。
 
 *併發上界*：一句話 N 個語言就是 N 條並行鏈；相鄰句子的鏈也可能重疊
 （上一句還在翻、下一句已經開始）。句子由使用者打字速率決定（間隔成句），

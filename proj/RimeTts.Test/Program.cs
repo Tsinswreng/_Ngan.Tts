@@ -1,4 +1,4 @@
-namespace RimeTts.Test;
+namespace Ngan.Tts.Test;
 
 using Tsinswreng.CsTreeTest;
 
@@ -12,7 +12,7 @@ internal static class Program{
 
 	[Doc("跑完整棵測試樹；有失敗用例時退出碼為 1。")]
 	public static async Task<i32> Main(){
-		var Tree = RimeTtsTest.MkTree();
+		var Tree = Ngan.TtsTest.MkTree();
 		var Summary = await new TreeTestExecutor().RunEtPrint(Tree);
 		return Summary.Failed > 0 ? 1 : 0;
 	}

@@ -1,4 +1,4 @@
-namespace RimeTts.Scripts;
+namespace Ngan.Tts.Scripts;
 
 [Doc($$"""
 以 `dotnet run` 直接運行測試專案（非 AOT 的快速驗證）。

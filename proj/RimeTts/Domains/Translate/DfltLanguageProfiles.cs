@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 出廠默認的語言流水線：英、日、西、義、法，依次朗讀。

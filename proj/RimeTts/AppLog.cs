@@ -1,7 +1,7 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra.Log;
+using Ngan.Tts.Infra.Log;
 using Tsinswreng.CsLog;
 
 [Doc($$"""

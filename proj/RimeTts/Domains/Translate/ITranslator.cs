@@ -1,6 +1,6 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 [Doc($$"""
 一次翻譯請求。

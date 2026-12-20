@@ -1,8 +1,8 @@
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Translate;
-using RimeTts.Infra;
+using Ngan.Tts.Domains.Translate;
+using Ngan.Tts.Infra;
 
-namespace RimeTts.Test.Domains.Translate;
+namespace Ngan.Tts.Test.Domains.Translate;
 
 public partial class TestLlmPrompts{
 

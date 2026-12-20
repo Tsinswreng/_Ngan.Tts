@@ -1,9 +1,9 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
 using System.Net.Http;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 gTTS 引擎：走 Google 翻譯的 TTS 端點拿 mp3。

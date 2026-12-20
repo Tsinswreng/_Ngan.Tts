@@ -1,10 +1,10 @@
-namespace RimeTts.Domains.Pipeline;
+namespace Ngan.Tts.Domains.Pipeline;
 
 [Doc($$"""
 編排層（扇出與播放隊列）的超時設定。
 
 *為何與其他 Opt 一樣不帶業務默認值*：默認值的唯一出處是
-`RimeTts.Cfg.KeysAppCfg.Pipeline`；本類的屬性一律是中性值（0），
+`Ngan.Tts.Cfg.KeysAppCfg.Pipeline`；本類的屬性一律是中性值（0），
 由 `CfgMapper.MkPipeline` 從配置映射賦值。
 直接 `new` 只用於測試——那時呼叫方自己給明確值，
 0 會在啟動驗證（`DiCore.SetupCore`）被擋下，不會悄悄生效。

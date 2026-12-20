@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Translate;
 
-namespace RimeTts.Test.Domains.Pipeline;
+namespace Ngan.Tts.Test.Domains.Pipeline;
 
 public partial class TestSentenceFanout{
 

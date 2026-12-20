@@ -1,8 +1,8 @@
-namespace RimeTts.Infra.Log;
+namespace Ngan.Tts.Infra.Log;
 
 using System.Text;
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 把日誌追加寫進「應用儲存區／logs/」下某個檔案的日誌器。
@@ -25,7 +25,7 @@ public sealed class FileLogger : ILogger{
 	[Doc("日誌檔在應用儲存區下的子目錄名。")]
 	public const str DfltSubDir = "logs";
 
-	[Doc("日誌檔名，例如 `RimeTts.log`。")]
+	[Doc("日誌檔名，例如 `Ngan.Tts.log`。")]
 	public str FileName{get;set;} = AppInfo.Name + ".log";
 
 	[Doc("應用儲存區下的子目錄。")]

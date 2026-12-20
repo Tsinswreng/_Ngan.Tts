@@ -1,12 +1,12 @@
-namespace RimeTts.Domains.Pipeline;
+namespace Ngan.Tts.Domains.Pipeline;
 
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Typing;
-using RimeTts.Infra;
-using RimeTts.Infra.Log;
-using RimeTts.Infra.Os;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Typing;
+using Ngan.Tts.Infra;
+using Ngan.Tts.Infra.Log;
+using Ngan.Tts.Infra.Os;
 
 [Doc($$"""
 本工具的主流水線：監聽上屏 → 累積成句 → 逐句翻譯 → 有序播放。
@@ -27,7 +27,7 @@ using RimeTts.Infra.Os;
 現在由實現裡的循環監視器（`RunLoopsUntilExit`）盯着：任一循環先退（無論故障還是「正常」提前返回）
 都記 Error、取消其餘、讓進程退出——*寧可退出也不殭屍*。
 """)]
-public interface ISvcRimeTts{
+public interface ISvcNgan.Tts{
 
 	[Doc($$"""
 	跑到 {{nameof(Ct)}} 取消為止。
@@ -37,17 +37,17 @@ public interface ISvcRimeTts{
 }
 
 [Doc($$"""
-{{nameof(ISvcRimeTts)}} 的實現。
-#See[{{nameof(ISvcRimeTts)}}][契約與理由。]
+{{nameof(ISvcNgan.Tts)}} 的實現。
+#See[{{nameof(ISvcNgan.Tts)}}][契約與理由。]
 """)]
-public class RimeTtsPipeline(
+public class Ngan.TtsPipeline(
 	ITypingListener Listener
 	,ISentenceBuffer Buffer
 	,ISentenceFanout Fanout
 	,IAudioPlaylist Playlist
 	,IGlobalCancelHotkey Hotkey
-	,ILogger<RimeTtsPipeline> Log
-):ISvcRimeTts{
+	,ILogger<Ngan.TtsPipeline> Log
+):ISvcNgan.Tts{
 
 	[Doc("成句檢查的週期。取 200ms：比它更短只是空轉，更長會讓成句延遲可感。")]
 	public static readonly TimeSpan SegmentTick = TimeSpan.FromMilliseconds(200);
@@ -98,7 +98,7 @@ public class RimeTtsPipeline(
 	`Task.WhenAny` 一旦回來而 {{nameof(Ct)}} 尚未取消，就說明有人先退了——
 	不論它是拋了異常還是「莫名其妙正常返回」（後者同樣意外：隊列不會自己關閉）。
 	此時記一條含原因的 Error、取消其餘兩條，然後把異常原樣上拋，
-	讓宿主（`RimeTts.Cli` 的入口）把進程帶著非零退出碼收掉。
+	讓宿主（`Ngan.Tts.Cli` 的入口）把進程帶著非零退出碼收掉。
 	殭屍態（其他人還活着、`WhenAll` 永不完成）從結構上不可能再出現。
 	""")]
 	async Task<nil> RunLoopsUntilExit(CT Ct){

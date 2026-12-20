@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Translate;
 
-namespace RimeTts.Test.Domains.Translate;
+namespace Ngan.Tts.Test.Domains.Translate;
 
 public partial class TestFastLlmTranslator{
 

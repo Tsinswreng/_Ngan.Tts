@@ -1,11 +1,11 @@
 //Impl: 聲明見 Program.cs。
-namespace RimeTts.Cli;
+namespace Ngan.Tts.Cli;
 
 using Microsoft.Extensions.DependencyInjection;
-using RimeTts.Infra;
-using RimeTts.Cfg;
-using RimeTts.Infra.Log;
-using RimeTts.Domains.Pipeline;
+using Ngan.Tts.Infra;
+using Ngan.Tts.Cfg;
+using Ngan.Tts.Infra.Log;
+using Ngan.Tts.Domains.Pipeline;
 
 public static partial class Program{
 
@@ -13,7 +13,7 @@ public static partial class Program{
 		_ = Args;
 		if(!OperatingSystem.IsWindows()){
 			// 本工具的兩條腿（Win32 鉤子、SAPI）都是 Windows 專屬，故這裡直接拒絕，不做半殘的降級。
-			Console.Error.WriteLine("RimeTts currently supports Windows only.");
+			Console.Error.WriteLine("Ngan.Tts currently supports Windows only.");
 			return 2;
 		}
 		// Avalonia／Hosting 都不在，沒有同步上下文要照顧；這裡直接等異步入口即可。
@@ -53,7 +53,7 @@ public static partial class Program{
 		};
 
 		try{
-			await Di.GetRSvc<ISvcRimeTts>().RunAsync(Cts.Token);
+			await Di.GetRSvc<ISvcNgan.Tts>().RunAsync(Cts.Token);
 			return 0;
 		}
 		catch(OperationCanceledException) when(Cts.IsCancellationRequested){

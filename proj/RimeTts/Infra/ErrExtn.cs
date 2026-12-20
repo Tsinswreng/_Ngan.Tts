@@ -1,4 +1,4 @@
-namespace RimeTts.Infra;
+namespace Ngan.Tts.Infra;
 
 [Doc($$"""
 錯誤鍵的便捷擴展。

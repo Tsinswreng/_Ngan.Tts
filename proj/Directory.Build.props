@@ -1,8 +1,8 @@
 <Project>
 	<!-- 本檔是本專案所有專案的共同地基。寫在這裡的理由與 TswgCsTpl_App 相同：
-		 四個專案（RimeTts／Cli／Test／Scripts）的 TFM、本地庫引用、共通套件必須完全一致，
+		 四個專案（Ngan.Tts／Cli／Test／Scripts）的 TFM、本地庫引用、共通套件必須完全一致，
 		 寫在各 csproj 就會漂移。只有「只有那個專案才用」的東西才留在它自己的 csproj
-		 （例如 NAudio／System.Speech 只屬於 RimeTts 這個業務程序集）。
+		 （例如 NAudio／System.Speech 只屬於 Ngan.Tts 這個業務程序集）。
 
 		 本地庫路徑屬性 TswgLibsDir 定義在同目錄 TswgLibs.props，
 		 必須放在使用它的 ItemGroup 之前：MSBuild 逐行求值，導入晚了屬性就是空的。 -->
@@ -13,7 +13,7 @@
 			 上屏監聽靠 Rime 寫檔（可以跨平臺），但全域 Esc 鉤子是 Win32、
 			 播放器是 NAudio、離線 TTS 是 SAPI（System.Speech）。
 			 用 -windows 這個 TFM 才讓 NAudio 解析到它的 windows 資產、也才允許呼叫 Win32 API。
-			 TFM 升級時 RimeTts.Scripts/Program.cs 的 ISCtx.Tfm 要同步改（它用來拼發布輸出路徑）。 -->
+			 TFM 升級時 Ngan.Tts.Scripts/Program.cs 的 ISCtx.Tfm 要同步改（它用來拼發布輸出路徑）。 -->
 		<TargetFramework>net11.0-windows</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
@@ -22,8 +22,8 @@
 		<!-- *全域不開 NativeAOT*：本專案要發佈的是命令列工具，它的 TTS 兩條腿
 			 （NAudio 的 WinMM/WASAPI、System.Speech 的 SAPI COM）都是 Windows 上的
 			 原生互操作，AOT 下能否工作未經驗證；先保持 JIT。
-			 AOT 由 RimeTts.Scripts 的 TestAotWin 以項目私有屬性 `-p:AotTest=true` 單獨驗證
-			 （*不是* `-p:PublishAot=true`——RimeTts.Test.csproj 的註釋說明了原因），
+			 AOT 由 Ngan.Tts.Scripts 的 TestAotWin 以項目私有屬性 `-p:AotTest=true` 單獨驗證
+			 （*不是* `-p:PublishAot=true`——Ngan.Tts.Test.csproj 的註釋說明了原因），
 			 失敗也只是一個待辦，不會讓整個專案連編譯都編不了。 -->
 		<PublishAot>false</PublishAot>
 
@@ -42,7 +42,7 @@
 		<PackageReference Include="Tsinswreng.CsLog" Version="0.0.1-alpha" />
 
 		<!-- 依賴注入：本專案只用 ServiceCollection／ServiceProvider，不引入 Hosting
-			 （理由見 RimeTts.Cli/Program.cs：沒有需要 Hosting 管理的生命週期）。 -->
+			 （理由見 Ngan.Tts.Cli/Program.cs：沒有需要 Hosting 管理的生命週期）。 -->
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
 		<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
 	</ItemGroup>

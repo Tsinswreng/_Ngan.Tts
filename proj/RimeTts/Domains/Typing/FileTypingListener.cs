@@ -1,8 +1,8 @@
-namespace RimeTts.Domains.Typing;
+namespace Ngan.Tts.Domains.Typing;
 
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 [Doc($$"""
 以文件為通道的打字監聽器：監看信號檔，一有變動就讀內容檔。

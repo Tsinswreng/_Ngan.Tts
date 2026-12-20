@@ -1,14 +1,14 @@
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
 using Tsinswreng.CsKeyNode;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Translate;
 
 [Doc($$"""
 配置鍵族（CsKeyNode）。
 
-*本類所在的 `RimeTts.Cfg` 是應用層，不是 `Infra`*：鍵的默認值要引用出廠語言表、
+*本類所在的 `Ngan.Tts.Cfg` 是應用層，不是 `Infra`*：鍵的默認值要引用出廠語言表、
 引擎名這些*業務*事實（見各鍵的默認值），故配置層允許依賴 `Domains`；
 而 `Infra`（LangTag／Json／Log／Os）保持不依賴業務。
 依賴方向因此是單向的：Cfg → Domains → Infra。2026-11-16 審查（ARCH-1）後從 `Infra/Cfg` 上移至此。
@@ -41,7 +41,7 @@ public class KeysAppCfg : KeysDeclBase<KeysAppCfg>, IStaticKeysDecl{
 
 	這裡的默認值是默認檔名的*唯一*出處。
 	""")]
-	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "rimetts.Rw.jsonr");
+	public static KeyNode<str> RwCfgPath = Mk(null, [nameof(RwCfgPath)], "Ngan.Tts.Rw.jsonr");
 
 	[Doc("Lua 插件與本進程的文件交互位置。")]
 	public static class FileInteractor{

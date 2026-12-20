@@ -1,7 +1,7 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Pipeline;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Pipeline;
 
 [Doc($$"""
 假播放器：只把「播了什麼」記下來，不出聲、不碰音效卡。

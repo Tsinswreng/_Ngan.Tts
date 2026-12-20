@@ -1,4 +1,4 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 using K = Tsinswreng.CsErr.IErrNode;
 using static Tsinswreng.CsErr.ErrNode;

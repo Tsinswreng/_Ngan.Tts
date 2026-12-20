@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Tsinswreng.CsTreeTest;
-using RimeTts.Domains.Pipeline;
+using Ngan.Tts.Domains.Pipeline;
 
-namespace RimeTts.Test.Domains.Pipeline;
+namespace Ngan.Tts.Test.Domains.Pipeline;
 
 public partial class TestAudioPlaylist{
 

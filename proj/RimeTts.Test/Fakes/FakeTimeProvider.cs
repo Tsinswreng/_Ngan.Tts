@@ -1,4 +1,4 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
 [Doc($$"""
 可造時間的 {{nameof(TimeProvider)}}。

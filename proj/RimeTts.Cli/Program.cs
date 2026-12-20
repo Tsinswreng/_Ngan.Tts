@@ -1,4 +1,4 @@
-namespace RimeTts.Cli;
+namespace Ngan.Tts.Cli;
 
 [Doc($$"""
 Windows 命令列入口。

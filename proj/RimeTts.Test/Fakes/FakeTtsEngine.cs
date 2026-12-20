@@ -1,6 +1,6 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Domains.Tts;
+using Ngan.Tts.Domains.Tts;
 
 [Doc($$"""
 假 TTS 引擎：不合成，只回一個可預期的檔名；可指定「這次要失敗」。

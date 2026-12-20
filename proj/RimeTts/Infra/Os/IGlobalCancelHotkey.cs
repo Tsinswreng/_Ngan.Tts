@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Os;
+namespace Ngan.Tts.Infra.Os;
 
 [Doc($$"""
 全域中斷熱鍵。

@@ -1,6 +1,6 @@
-namespace RimeTts.Domains.Seg;
+namespace Ngan.Tts.Domains.Seg;
 
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 
 [Doc($$"""
 句子劃分的設定。

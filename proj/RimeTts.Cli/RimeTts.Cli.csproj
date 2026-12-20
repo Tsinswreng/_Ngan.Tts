@@ -4,10 +4,10 @@
 		 業務邏輯一行都不放這裡，故本專案幾乎只剩 DiCli 與 Program 兩個檔案。 -->
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<RootNamespace>RimeTts.Cli</RootNamespace>
+		<RootNamespace>Ngan.Tts.Cli</RootNamespace>
 	</PropertyGroup>
 
-	<!-- NativeAOT 發布（RimeTts.Scripts 的 PubWinAot）用的開關。
+	<!-- NativeAOT 發布（Ngan.Tts.Scripts 的 PubWinAot）用的開關。
 		 *為何要一個開關*：全域 `PublishAot=true`（寫在 ../Directory.Build.props 的理由）在本專案
 		 預設關閉——它的兩條腿是 Windows 原生互操作。真要發布成原生 exe 時由這一段打開，
 		 而命令列傳的是 `-p:AotPub=true` 這個**只被本檔解讀**的屬性，
@@ -26,7 +26,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="../RimeTts/RimeTts.csproj" />
+		<ProjectReference Include="../Ngan.Tts/Ngan.Tts.csproj" />
 	</ItemGroup>
 
 </Project>

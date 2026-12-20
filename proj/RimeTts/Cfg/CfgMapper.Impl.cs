@@ -1,15 +1,15 @@
 //Impl: 聲明見 CfgMapper.cs。
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 using Tsinswreng.CsCfg;
 using Tsinswreng.CsKeyNode;
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Seg;
-using RimeTts.Domains.Typing;
-using RimeTts.Domains.Tts;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Seg;
+using Ngan.Tts.Domains.Typing;
+using Ngan.Tts.Domains.Tts;
+using Ngan.Tts.Domains.Translate;
 
 public static partial class CfgMapper{
 

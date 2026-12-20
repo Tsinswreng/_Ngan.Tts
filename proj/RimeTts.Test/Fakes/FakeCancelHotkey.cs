@@ -1,11 +1,11 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Infra.Os;
+using Ngan.Tts.Infra.Os;
 
 [Doc($$"""
 假熱鍵：不安鉤子，由測試直接觸發 {{nameof(Pressed)}}。
 
-*為何需要*：`RimeTtsPipeline` 依賴 {{nameof(IGlobalCancelHotkey)}}；
+*為何需要*：`Ngan.TtsPipeline` 依賴 {{nameof(IGlobalCancelHotkey)}}；
 真鉤子要拿整個系統的按鍵，測試不該裝。
 """)]
 public class FakeCancelHotkey : IGlobalCancelHotkey{

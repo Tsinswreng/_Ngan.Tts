@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Log;
+namespace Ngan.Tts.Infra.Log;
 
 using Microsoft.Extensions.Logging;
 
@@ -22,7 +22,7 @@ public sealed class AppLogLoggerProvider : ILoggerProvider{
 
 	[Doc($$"""
 	建立指定分類的日誌器。
-	#Prm[{{nameof(CategoryName)}}][分類名。容器傳入的是型別全名，例如 `RimeTts.Domains.Tts.FallbackTts`。]
+	#Prm[{{nameof(CategoryName)}}][分類名。容器傳入的是型別全名，例如 `Ngan.Tts.Domains.Tts.FallbackTts`。]
 	#Rtn[把分類名綴在訊息前、其餘行為照舊轉發的 {{nameof(ILogger)}}。]
 	""")]
 	public ILogger CreateLogger(str CategoryName){
@@ -35,7 +35,7 @@ public sealed class AppLogLoggerProvider : ILoggerProvider{
 	[Doc("單一分類的門面包裝：綴上分類前綴後交給 AppLog，其餘一律轉發。")]
 	sealed class CategoryAppLog : ILogger{
 
-		[Doc("已拼好的前綴，形如 `[RimeTts.Domains.Tts.FallbackTts] `；建構時算一次，避免每條日誌都重拼。")]
+		[Doc("已拼好的前綴，形如 `[Ngan.Tts.Domains.Tts.FallbackTts] `；建構時算一次，避免每條日誌都重拼。")]
 		readonly str _Prefix;
 
 		[Doc($$"""

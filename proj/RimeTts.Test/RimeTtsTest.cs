@@ -1,10 +1,10 @@
-using RimeTts.Test.Domains.Cfg;
-using RimeTts.Test.Domains.Pipeline;
-using RimeTts.Test.Domains.Seg;
-using RimeTts.Test.Domains.Translate;
-using RimeTts.Test.Domains.Tts;
-using RimeTts.Test.Domains.Typing;
-namespace RimeTts.Test;
+using Ngan.Tts.Test.Domains.Cfg;
+using Ngan.Tts.Test.Domains.Pipeline;
+using Ngan.Tts.Test.Domains.Seg;
+using Ngan.Tts.Test.Domains.Translate;
+using Ngan.Tts.Test.Domains.Tts;
+using Ngan.Tts.Test.Domains.Typing;
+namespace Ngan.Tts.Test;
 
 using Tsinswreng.CsTreeTest;
 
@@ -12,17 +12,17 @@ using Tsinswreng.CsTreeTest;
 本程序集對外的入口：只產出測試樹，不執行測試。
 執行入口在 {{nameof(Program)}}。
 """)]
-public static class RimeTtsTest{
+public static class Ngan.TtsTest{
 
 	[Doc("""
 	建出本程序集的整棵測試樹。
 	#Rtn[測試樹的根節點；只建樹，不跑用例。]
 	""")]
 	public static ITestNode MkTree(){
-		var Tester = new RimeTtsTester();
+		var Tester = new Ngan.TtsTester();
 		// 根節點名取程序集名，被上層收編時才不會與上層的根重名。
 		Tester.TestNode = new TestNode{
-			UniqName = "RimeTts.Test",
+			UniqName = "Ngan.Tts.Test",
 		};
 		Tester.Init();
 		// 根節點由本方法手工建立，框架不會代為設置這個旗標。
@@ -35,7 +35,7 @@ public static class RimeTtsTest{
 本程序集的組裝器：只掛測試類，不寫用例。
 一個被測類配一個測試類（{{nameof(TestCfg)}}／{{nameof(TestSentenceBuffer)}} 等）。
 """)]
-public class RimeTtsTester : Tester{
+public class Ngan.TtsTester : Tester{
 
 	[Doc("把本程序集要跑的各測試類掛到根節點下。")]
 	public override void Init(){
@@ -46,7 +46,7 @@ public class RimeTtsTester : Tester{
 		this.AddTester<TestFallbackTts>();
 		this.AddTester<TestAudioPlaylist>();
 		this.AddTester<TestSentenceFanout>();
-		this.AddTester<TestRimeTtsPipeline>();
+		this.AddTester<TestNgan.TtsPipeline>();
 		this.AddTester<TestFastLlmTranslator>();
 		this.AddTester<TestFileTypingListener>();
 	}

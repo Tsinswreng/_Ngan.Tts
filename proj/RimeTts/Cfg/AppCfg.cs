@@ -1,17 +1,17 @@
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 using Tsinswreng.CsCfg;
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 [Doc($$"""
 本應用的配置門面。
 
 *雙源*：兩份 jsonr 配置檔疊在一起，只讀那份在前——
 
-1. `rimetts.jsonr`（出廠）：手寫、可帶註釋、只讀。可以不存在，不存在就是空源。
-2. `rimetts.Rw.jsonr`（日常）：程式寫的那份，唯一可寫源。
+1. `Ngan.Tts.jsonr`（出廠）：手寫、可帶註釋、只讀。可以不存在，不存在就是空源。
+2. `Ngan.Tts.Rw.jsonr`（日常）：程式寫的那份，唯一可寫源。
 
 *為何要分兩份*：手寫那份要能放註釋、要能原樣留在版本庫裡；而程式存檔是整份重寫，
 註釋與排版一定保不住。兩件事放同一份檔案裡必然互相破壞。
@@ -32,7 +32,7 @@ public partial class AppCfg : LayeredCfgAccessor{
 	public static AppCfg Inst{get;} = new();
 
 	[Doc("開發者手寫的出廠配置檔名，位於應用儲存區下。可以不存在。")]
-	public const str RoCfgFileName = "rimetts.jsonr";
+	public const str RoCfgFileName = "Ngan.Tts.jsonr";
 
 	[Doc("出廠那份源的技術標識；日誌與診斷據此顯示「這一項由誰提供」。")]
 	public const str RoSrcName = "file";

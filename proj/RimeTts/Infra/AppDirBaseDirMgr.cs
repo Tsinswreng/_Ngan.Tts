@@ -1,4 +1,4 @@
-namespace RimeTts.Infra;
+namespace Ngan.Tts.Infra;
 
 [Doc($$"""
 桌面宿主的應用儲存區根目錄：可執行檔所在目錄。

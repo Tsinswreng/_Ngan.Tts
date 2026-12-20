@@ -1,8 +1,8 @@
-using RimeTts.Domains.Pipeline;
-using RimeTts.Domains.Translate;
+using Ngan.Tts.Domains.Pipeline;
+using Ngan.Tts.Domains.Translate;
 using Tsinswreng.CsTreeTest;
 
-namespace RimeTts.Test.Domains.Pipeline;
+namespace Ngan.Tts.Test.Domains.Pipeline;
 
 [Doc($$"""
 {{nameof(SentenceFanout)}} 的測試類主檔：只串起各分片。

@@ -1,4 +1,4 @@
-namespace RimeTts;
+namespace Ngan.Tts;
 
 [Doc($$"""
 本應用的異常標籤——只宣告「例外情況」。

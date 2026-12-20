@@ -1,9 +1,9 @@
-namespace RimeTts.Cli;
+namespace Ngan.Tts.Cli;
 
 using Microsoft.Extensions.DependencyInjection;
-using RimeTts.Infra;
-using RimeTts.Cfg;
-using RimeTts.Infra.Log;
+using Ngan.Tts.Infra;
+using Ngan.Tts.Cfg;
+using Ngan.Tts.Infra.Log;
 
 [Doc($$"""
 命令列宿主的依賴注入裝配。

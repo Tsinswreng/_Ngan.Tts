@@ -1,8 +1,8 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 using System.Text;
 using System.Text.Json;
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 [Doc($$"""
 讀 LLM 回應的兩個階段：先從別人的包絡裡挖出內容，再把我們自己格式的內容變成 {{nameof(ResLlm)}}。

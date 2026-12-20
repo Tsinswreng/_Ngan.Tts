@@ -1,9 +1,9 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using NAudio.Wave;
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 [Doc($$"""
 音頻播放器：一次只播一段，播完才返回。
@@ -224,7 +224,7 @@ public partial class AudioPlayer : IAudioPlayer{
 	不需要 `BuiltInComInteropSupport` 也能用。
 	""")]
 	async Task<nil> PlayByMciAsync(str AudioFile, CT Ct){
-		var Alias = "RimeTtsAudio" + Guid.NewGuid().ToString("N");
+		var Alias = "Ngan.TtsAudio" + Guid.NewGuid().ToString("N");
 		await Task.Run(() => {
 			try{
 				OpenByMci(AudioFile, Alias);
@@ -374,7 +374,7 @@ public partial class AudioPlayer : IAudioPlayer{
 
 	[Doc("用 MCI 問時長（毫秒）。播放本來就要用 MCI，能播就一定能報長度。")]
 	TimeSpan? TryGetMciLength(str AudioFile){
-		var Alias = "RimeTtsDur" + Guid.NewGuid().ToString("N");
+		var Alias = "Ngan.TtsDur" + Guid.NewGuid().ToString("N");
 		try{
 			OpenByMci(AudioFile, Alias);
 			var Buffer = new char[64];

@@ -1,4 +1,4 @@
-namespace RimeTts.Scripts;
+namespace Ngan.Tts.Scripts;
 
 using System.Runtime.CompilerServices;
 using Tsinswreng.CsSh;
@@ -13,7 +13,7 @@ using static Tsinswreng.CsSh.ShGlobal;
 """)]
 public interface ISCtx{
 
-	[Doc("倉庫根目錄（`RimeTts/`），各命令以此定位 `proj/` 下的專案。")]
+	[Doc("倉庫根目錄（`Ngan.Tts/`），各命令以此定位 `proj/` 下的專案。")]
 	public Pth RootDir{get;set;}
 
 	[Doc($$"""
@@ -57,7 +57,7 @@ internal static partial class Program{
 	[Doc("將命令列入口分派至具名腳本；沒有引數時印用法。")]
 	internal static async Task Main(str[] Args){
 		var Ct = default(CT);
-		// Program.cs 位於 <根>/proj/RimeTts.Scripts；上推兩級得到倉庫根。
+		// Program.cs 位於 <根>/proj/Ngan.Tts.Scripts；上推兩級得到倉庫根。
 		var Root = FullPath(DirName(OwnPath())/"../..");
 
 		// step 1: 建立統一的子命令上下文。
@@ -89,15 +89,15 @@ internal static partial class Program{
 				await PubWinAot.Main(Ctx, Ct);
 				break;
 			default:
-				throw new ArgumentException($"Unknown RimeTts script: {Args[0]}.", nameof(Args));
+				throw new ArgumentException($"Unknown Ngan.Tts script: {Args[0]}.", nameof(Args));
 		}
 	}
 
 	[Doc("列出可由 `dotnet run -- <entry>` 呼叫的腳本名稱。")]
 	static void PrintUsage(){
-		Console.Error.WriteLine("Usage: dotnet run --project proj/RimeTts.Scripts -- <entry> [options]");
+		Console.Error.WriteLine("Usage: dotnet run --project proj/Ngan.Tts.Scripts -- <entry> [options]");
 		Console.Error.WriteLine("Entries: Test, TestAotWin, GenAppJsonCtx, PubWinAot");
-		Console.Error.WriteLine("GenAppJsonCtx：改過 DTO 之後跑一次，重寫 Tsinswreng.SrcGen/RimeTts.Gen.g.cs。");
+		Console.Error.WriteLine("GenAppJsonCtx：改過 DTO 之後跑一次，重寫 Tsinswreng.SrcGen/Ngan.Tts.Gen.g.cs。");
 		Console.Error.WriteLine("PubWinAot：發布 Windows 原生成品目錄；選項 -Out <dir>／-NoAot／-DryRun。");
 	}
 

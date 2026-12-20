@@ -1,4 +1,4 @@
-namespace RimeTts.Infra.Json;
+namespace Ngan.Tts.Infra.Json;
 
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;

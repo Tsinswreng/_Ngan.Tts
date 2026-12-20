@@ -1,4 +1,4 @@
-namespace RimeTts.Infra;
+namespace Ngan.Tts.Infra;
 
 using System.Globalization;
 

@@ -1,12 +1,12 @@
-namespace RimeTts.Domains.Translate;
+namespace Ngan.Tts.Domains.Translate;
 
 using System.Net.Http;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using RimeTts.Infra;
-using RimeTts.Infra.Log;
+using Ngan.Tts.Infra;
+using Ngan.Tts.Infra.Log;
 
 [Doc($$"""
 「快」的 LLM 翻譯器：一次請求、非流式、按提示詞規定的 jsonr 回覆。

@@ -1,4 +1,4 @@
-namespace RimeTts.Domains.Tts;
+namespace Ngan.Tts.Domains.Tts;
 
 using Microsoft.Extensions.Logging;
 

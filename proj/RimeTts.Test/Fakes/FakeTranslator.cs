@@ -1,7 +1,7 @@
-namespace RimeTts.Test.Fakes;
+namespace Ngan.Tts.Test.Fakes;
 
-using RimeTts.Domains.Translate;
-using RimeTts.Domains.Pipeline;
+using Ngan.Tts.Domains.Translate;
+using Ngan.Tts.Domains.Pipeline;
 
 [Doc($$"""
 假翻譯器：不發請求，直接把「語言:原文」當譯文回傳；可指定某語言翻不了（回 null）。

@@ -1,13 +1,13 @@
 //Impl: 聲明見 AppCfg.cs。
-namespace RimeTts.Cfg;
+namespace Ngan.Tts.Cfg;
 
-using RimeTts.Infra;
+using Ngan.Tts.Infra;
 
 using System.Text.Json;
 using Tsinswreng.CsCfg;
 using Tsinswreng.CsCfg.Json;
 using Tsinswreng.CsJsonr;
-using RimeTts.Infra.Json;
+using Ngan.Tts.Infra.Json;
 
 public partial class AppCfg{
 

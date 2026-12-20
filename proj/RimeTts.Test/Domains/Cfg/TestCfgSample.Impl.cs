@@ -1,10 +1,10 @@
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 using System.Reflection;
 using Tsinswreng.CsTreeTest;
 using Tsinswreng.CsKeyNode;
 using Tsinswreng.CsCfg;
 
-namespace RimeTts.Test.Domains.Cfg;
+namespace Ngan.Tts.Test.Domains.Cfg;
 
 public partial class TestCfg{
 
@@ -17,7 +17,7 @@ public partial class TestCfg{
 
 	public partial async Task<nil> Sample_KeepsGapOnlySegmentation(obj? O){
 		var T = Assert.IsTrue;
-		var Cfg = RimeTts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
+		var Cfg = Ngan.Tts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
 		var Opt = CfgMapper.MkSentenceSeg(Cfg);
 
 		// 使用者要的成句規則就是「5 秒無上屏」。終止符清單雖然是可配置項，
@@ -34,7 +34,7 @@ public partial class TestCfg{
 		T(!str.IsNullOrWhiteSpace(Text), "樣例文本不該是空的");
 
 		// 這一行就是舊版 bug 的守門員：解析不成就拋。
-		var Cfg = RimeTts.Infra.Json.JsonrCfg.FromText(Text, "sample");
+		var Cfg = Ngan.Tts.Infra.Json.JsonrCfg.FromText(Text, "sample");
 		var Opt = CfgMapper.MkTranslator(Cfg);
 		T(Opt.Model.Length > 0, "樣例應帶一個模型名");
 		T(Opt.DefaultSystemPrompt.Length > 0, "樣例應帶兜底提示詞");
@@ -43,7 +43,7 @@ public partial class TestCfg{
 
 	public partial async Task<nil> Sample_CoversAllKeys(obj? O){
 		var T = Assert.IsTrue;
-		var Cfg = RimeTts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
+		var Cfg = Ngan.Tts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
 
 		foreach(var Key in AllKeys()){
 			var Found = Cfg.TryGet((IKeyNode)Key, out _, out _);
@@ -55,9 +55,9 @@ public partial class TestCfg{
 
 	public partial async Task<nil> Sample_MatchesDefaultLanguages(obj? O){
 		var T = Assert.IsTrue;
-		var Cfg = RimeTts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
+		var Cfg = Ngan.Tts.Infra.Json.JsonrCfg.FromText(CfgSample.MkDefaultText(), "sample");
 		var FromSample = CfgMapper.MkLanguagePipeline(Cfg);
-		var Dflt = RimeTts.Domains.Translate.DfltLanguageProfiles.MkAll();
+		var Dflt = Ngan.Tts.Domains.Translate.DfltLanguageProfiles.MkAll();
 
 		T(FromSample.Languages.Count == Dflt.Count,
 			$"樣例應有 {Dflt.Count} 個語言，實際 {FromSample.Languages.Count}");

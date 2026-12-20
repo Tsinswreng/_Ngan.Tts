@@ -1,9 +1,9 @@
-namespace RimeTts.Infra.Json;
+namespace Ngan.Tts.Infra.Json;
 
 using System.Text;
 using Tsinswreng.CsCfg.Json;
 using Tsinswreng.CsJsonr;
-using RimeTts.Cfg;
+using Ngan.Tts.Cfg;
 
 [Doc($$"""
 以 jsonr 檔案為來源的**可讀可寫**配置源。
