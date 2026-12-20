@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 前端專用契約：只有客戶端實現、服務端不實現的接口與鍵。
+		 放這裡的東西一律是契約，不放實現；實現歸 Ngan.Tts.Biz.LocalClient。 -->
+	<PropertyGroup>
+		<RootNamespace>Ngan.Tts.Client</RootNamespace>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Tts.Core/Ngan.Tts.Core.csproj" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 服務端後端（lib）：PostgreSQL 數據源、遷移、服務端配置與依賴注入裝配。
+		 不含 HTTP 宿主——入口在 Ngan.Tts.Server（Web SDK 的 exe）。 -->
+	<PropertyGroup>
+		<RootNamespace>Ngan.Tts.Biz.Server</RootNamespace>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Tts.Core/Ngan.Tts.Core.csproj" />
+		<ProjectReference Include="../Ngan.Tts.Biz/Ngan.Tts.Biz.csproj" />
+		<!-- PostgreSQL 接入只有服務端需要，故留在這一層。 -->
+		<ProjectReference Include="$(TswgLibsDir)CsSql/proj/Tsinswreng.CsSql.Postgres/Tsinswreng.CsSql.Postgres.csproj" />
+	</ItemGroup>
+
+</Project>

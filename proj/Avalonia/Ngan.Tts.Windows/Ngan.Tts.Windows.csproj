@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Windows 入口層。入口層的職責只有三件：
+		 1. 註冊本平臺的服務實現（儲存區、日誌出口、播放器、SAPI 引擎、全域 Esc 鉤子）；
+		 2. 決定本進程的生命週期（本工具是命令列常駐工具，一條 RunAsync(CT) 就是全部）；
+		 3. 把業務程序集裝配起來。
+		 界面層 Ngan.Tts.Ui 與其 Avalonia 依賴按模板原樣留著，日後要開設定視窗時直接接上。
+
+		 命名刻意用 Ngan.Tts.Windows 而非 Ngan.Tts.App.Windows：
+		 後者的命名空間會引入上層命名空間 Ngan.Tts.App，
+		 與 Ngan.Tts.Ui.App 這個類名在簡單名稱解析時衝突
+		 （App 會先解析成命名空間），造成難以定位的編譯錯誤。 -->
+	<PropertyGroup>
+		<!-- *Exe 而不是 WinExe*：本專案是命令列工具——要留在終端裡跑、要看得到主控台、
+			 要能被 Ctrl+C 打斷。WinExe 會讓它脫離終端、主控台輸出無處可去。 -->
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Ngan.Tts.Windows</RootNamespace>
+
+		<!-- *為何是 net11.0-windows*：上層 props 給的是無後綴的 net11.0；
+			 而本頭的三條腿（NAudio 的 WinMM／WASAPI、System.Speech 的 SAPI COM、Win32 鉤子）
+			 都是 Windows 專屬 API。用 -windows 這個 TFM 才讓那些套件解析到 windows 資產、
+			 也才允許呼叫 Win32 API。其餘專案維持 net11.0，故核心仍可跨平臺編譯。 -->
+		<TargetFramework>$(NetTfm)-windows</TargetFramework>
+
+		<!-- Avalonia 在 Windows 上需要 COM 互操作（拖放、系統對話框等），AOT 發佈時必須開啟。 -->
+		<BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+
+		<!-- 明確的 app.manifest：缺它時 Windows 會走相容性模式（版本、DPI、UAC 虛擬化），
+			 症狀是「雙擊執行檔後卡住、什麼都沒發生」。 -->
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+
+		<!-- 桌面頭的 NativeAOT（共用 props 預設關閉，這裡明確打開）。
+			 *ILC 已知警告*：System.Speech 的三個 SAPI COM 包裝類在建構子被標為「永遠拋」，
+			 故 AOT 版的離線引擎會被 SystemSpeechTts 的探測擋下並跳過；JIT 版仍可用。 -->
+		<PublishAot>true</PublishAot>
+		<PublishTrimmed>true</PublishTrimmed>
+		<TrimMode>link</TrimMode>
+		<OptimizationPreference>Size</OptimizationPreference>
+
+		<!-- *絕對不要開 InvariantGlobalization*：System.Speech 選音色要
+			 CultureInfo.GetCultureInfo("ja-JP") 這類具體文化，invariant 模式下文化資料不存在，
+			 選語音的整條路會失敗。模板預設是 true，這裡刻意改掉。 -->
+		<InvariantGlobalization>false</InvariantGlobalization>
+
+		<!-- 供程式碼裡 #if WINDOWS 區分入口層用；與 Linux 頭的 LINUX 對稱。 -->
+		<DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 桌面後端（Win32 + Skia）。Avalonia 本體與其他共用依賴在 ../Directory.Build.props。 -->
+		<PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+
+		<!-- 音頻播放（WaveOut 走 WinMM）與 WAV 讀取；mp3 另備 MCI 退路。
+			 只用得到這一個套件，故版本寫在這裡。 -->
+		<PackageReference Include="NAudio" Version="2.2.1" />
+
+		<!-- 離線 TTS：SAPI（Windows 自帶語音）。線上那條腿（gTTS）走 HttpClient，不需要套件。 -->
+		<PackageReference Include="System.Speech" Version="9.0.10" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Ngan.Tts.Core\Ngan.Tts.Core.csproj" />
+		<ProjectReference Include="..\..\Ngan.Tts.Client\Ngan.Tts.Client.csproj" />
+		<ProjectReference Include="..\..\Ngan.Tts.Biz\Ngan.Tts.Biz.csproj" />
+		<ProjectReference Include="..\..\Ngan.Tts.Biz.LocalClient\Ngan.Tts.Biz.LocalClient.csproj" />
+		<ProjectReference Include="..\Ngan.Tts.Ui\Ngan.Tts.Ui.csproj" />
+	</ItemGroup>
+
+	<!-- 構建期生成語言包並複製到輸出目錄（見該檔頂部說明）。 -->
+	<Import Project="..\..\LangPack.targets" />
+
+</Project>

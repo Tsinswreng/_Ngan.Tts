@@ -1,3 +1,11 @@
 bin/
 obj/
-ExternalRsrc-Private/
+*.sln
+# 構建期生成的語言包
+_gen/
+dist/
+
+# 各 csproj 的 ExternalRsrc-Private 是機器私有資源，內容不入版控；
+# 只保留最外層資料夾的佔位檔，讓沒有私有資源的專案也能保有這個目錄。
+**/ExternalRsrc-Private/*
+!**/ExternalRsrc-Private/.gitkeep

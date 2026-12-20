@@ -1,0 +1,12 @@
+{
+  "GeneratedAt": "2026-12-08T20:58:32+08:00",
+  "Product": {
+    "SemVer": "0.1.0",
+    "VerSeq": 1,
+    "GitUrl": "https://github.com/Tsinswreng/Ngan.Tts_App",
+    "Branch": "master",
+    "Commit": "de8b6ca58975bf0cf6d6262ee9df861f6f7632cf",
+    "CommittedAt": "2026-11-29T20:31:55+08:00",
+    "Dirty": true
+  }
+}

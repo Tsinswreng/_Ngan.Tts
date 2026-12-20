@@ -1,179 +1,342 @@
 #import "@preview/tsinswreng-auto-heading:0.1.0": auto-heading
 #let H = auto-heading
 
-#H[這是什麼][
-	RimeTts 是一個「打字即朗讀」的工具。
+#H[模板用法][
 
-	Rime 輸入法的 Lua 插件把每次上屏的字寫進檔案；本程式監看那個檔案，
-	把逐字逐詞的上屏累積成句、翻成若干種語言、合成語音並依序播放。
+```sh
+dotnet run Init.cs <NewProjectName>
+```
 
-	它自己沒有界面：一個常駐的命令列進程，配上日誌檔與音頻快取目錄。
+Init.cs 會一次完成：
+
+- 把 Ngan.Tts 換成 <NewProjectName>（命名空間與專案名，含目錄/檔案/sln）
+- 刪除模板自帶的 .git
+- 重新 git init
+
+維護腳本
+
+proj/Ngan.Tts.Scripts 是模板附帶的維護腳本項目：
+
+- dispatcher：`Program.cs` 依首個引數分派到各命令
+- 上下文：dispatcher 統一建立 `ISCtx`（`RootDir`、`Tfm`）傳給子命令
+- 命令直接跑 `Ngan.Tts.Test` 專案，不依賴專案名
+
+已內建命令
+
+- `Test`：以 `dotnet run` 直接運行 Ngan.Tts.Test（非 AOT 的快速驗證）
+- `TestAotWin`：以 win-x64 NativeAOT 發布 Ngan.Tts.Test 後運行發布物
+- `GenAppJsonCtx`：掃描 `IAppSerializable` 的實現者，重寫
+  `proj/Ngan.Tts/Tsinswreng.SrcGen/Ngan.Tts.Gen.g.cs`（見「JSON 序列化與源碼生成」章）。
+  改了 DTO／實體／強類型 Id 之後手動跑一次。
+- `StampBuildInfo [--sem-ver <版本>]`：寫出 `proj/manifest.json`（版本、序號、提交、分支、生成時刻），並同步 Android 的 versionCode／versionName。
+- `Pack [目標...]`：本地建置並把產物集中到 `dist/<序號>-<版本>/`，不上傳；目標可給 `win`、`linux`、`android`，不給就只出源碼包。
+- `Upload`：讀 `dist` 目錄裡的 `release.json` 並上傳到 GitHub Release；`--dry-run` 只印命令。
+- `RunWin`：啟動 Windows 端桌面 GUI（`dotnet run`，不接受參數）。
+
+用法（在模板根目錄）：
+```sh
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- Test
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- TestAotWin
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- GenAppJsonCtx
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- StampBuildInfo --sem-ver 0.1.1
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- Pack win
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- Upload --dry-run
+dotnet run --project proj/Ngan.Tts.Scripts/Ngan.Tts.Scripts.csproj -- RunWin
+```
+
+在 Scripts 專案內新增命令時：
+
+- 新增 `Xxx.cs`（一命令一檔，宣告與實現不分離）
+- 在 `Program.cs` 的 switch 與 PrintUsage 中加入分派
+
+
 ]
 
-#H[運作方式][
-	+ Lua 側：每次上屏把 `{ "Type": "Commit", "Text": "上屏的字" }` 整份覆寫進
-	`ContentFile`，然後改寫 `SignalFile`（時間戳或大小變了就行，內容無意義）。
-	+ 本端：`FileSystemWatcher` 監看 `SignalFile`；一有變動就去讀 `ContentFile`。
-	讀到的是半截 JSON 時會重試幾次——Lua 那邊不是原子寫入，這是協議的一部分。
-	+ 累積：上屏逐次追加到緩衝。*距上次上屏超過 `SentenceSeg.NoCommitGapMs`（預設 5000ms）
-	就成句*——這是預設也是唯一的規則。
-	`SentenceTerminators` 是一個**預設關閉**的可選項：填了之後，「上屏以其中之一結尾」
-	會立刻成句、不等那 5 秒；留空則完全不看標點。
-	+ 翻譯：一句話同時送給所有配置的語言（並行），每個語言用自己的提示詞。
-	+ 合成：各語言的音頻也並行生成；生成失敗或超時只影響那一個語言。
-	+ 播放：嚴格依配置順序、一段播完才播下一段（音效卡是獨佔資源）。
-	全程序按 `Esc` 可打斷當前播放。
-]
+#H[發版][
+	發版相關的設計與取捨見 `_Note/_Doc/VerCtrl.typ`；本節只說怎麼用。
 
-#H[配置檔][
-	檔名 `rimetts.jsonr`，與 `RimeTts.Cli.exe` 同目錄。首次啟動若不存在，
-	程式會自己生成一份可編輯的樣例然後退出——填好 `Translator.ApiKey` 再啟動即可。
 
-	格式是 *jsonr*：JSON 加上 `//` 註釋、加上 C++ 風格的生字串 `R"詞(…)詞"`。
-	提示詞那種多行文本用生字串包起來，引號與換行都不必轉義：
 
-	```jsonr
-	"LanguagePipeline": {
-		"Languages": [
-			{
-				"Language": "en",
-				"SystemPrompt": R"PROMPT(You are a fast translator.
+	#H[兩個概念][
+		+ *版本定位*：`proj/manifest.json` 記這一版從哪來——遠端位址、分支、提交、提交時刻、是否 Dirty，
+		外加生成時刻。清單進版控，建置時以嵌入資源編進程式，執行期讀得到。
+		+ *產品語義版本*：清單裡的 `SemVer`，例如 `0.1.0`，由人指定。
+		另有 `VerSeq`：從 1 起、只在語義版本變更時加一，供 Android 的 `versionCode` 用。
 
-Return jsonr only. Pick a random delimiter for the raw string in every answer.)PROMPT",
-				"TtsEngines": []
-			}
-		]
-	}
-	```
+		兩者分開：語義版本不變時程式碼也可以變；重建時以清單裡的提交為準。
+	]
 
-	*鍵都在 `proj/RimeTts/Infra/Cfg/KeysAppCfg.cs`*：那裡有每個鍵的型別、默認值與說明，
-	是默認值的唯一出處。配置裡沒寫的鍵一律回鍵上的默認值，所以最小的配置只要填
-	`FileInteractor` 兩個路徑與 `Translator.ApiKey`。
+	#H[清單格式][
+		根目錄只有兩段：`GeneratedAt` 與 `Product`。
+		```json
+		{
+		  "GeneratedAt": "2026-12-08T20:58:32+08:00",
+		  "Product": {
+		    "SemVer": "0.1.0",
+		    "VerSeq": 1,
+		    "GitUrl": "https://github.com/Tsinswreng/Ngan.Tts_App",
+		    "Branch": "master",
+		    "Commit": "de8b6ca...",
+		    "CommittedAt": "2026-11-29T20:31:55+08:00"
+		  }
+		}
+		```
+		`Tag` 與 `Dirty` 只在有值時出現；`Dirty` 為真表示「無法只靠提交還原這一版」。
+		`GeneratedAt` 一律帶時區；零時區寫 `Z`；沒有毫秒時不補 `.000`。
+	]
 
-	#H[兩份配置][
-		出廠那份 `rimetts.jsonr` 是手寫的、只讀，可以帶註釋；
-		另有一份程式寫的 `rimetts.Rw.jsonr`（位置由鍵 `RwCfgPath` 決定），是唯一可寫源。
+	#H[怎麼發一版][
+		+ 定版本：`StampBuildInfo --sem-ver 0.1.1`。
+		它寫清單，並把 Android 的 `ApplicationVersion`（序號）與 `ApplicationDisplayVersion`（語義版本）一起改掉。
+		+ 提交並推送這些改動。
+		+ 再跑一次 `StampBuildInfo`（不帶參數）：這次清單記下剛推送的提交，`Dirty` 應為假。
+		+ 再提交一次清單。清單記的提交會比含清單的提交早一個，這是預期的。
+		+ 跑 `Pack win android`：產物集中在 `dist/<序號>-<版本>/`。
+		+ 跑 `Upload --dry-run` 看命令，確認後去掉 `--dry-run` 上傳。
+	]
 
-		*目前沒有寫入者*：本工具沒有設定界面，故那一份現階段不會被建立。
-		保留它是為了日後要記住「運行期發現的事實」時有地方落盤，
-		而不必去改那份手寫的配置。
+	#H[產物目錄][
+		```
+		dist/0001-0.1.0/
+		  <產品名>-0001-0.1.0-win-x64.tar.gz
+		  <產品名>-0001-0.1.0-android.apk
+		  <產品名>-0001-0.1.0-src.tar.gz
+		  manifest.json
+		  release.json
+		```
+		源碼包不分目標，每次都出；目標參數只決定要不要建那幾個平臺的包。
+		沒有指定目標就只出源碼包與清單。
+	]
+
+	#H[源碼包裡是什麼][
+		解開後：
+		```
+		<產品名>/
+		manifest.json          產品自己的版本清單（原封不動）
+		TswgLib/<庫目錄>/
+		TswgLib/manifest.json  重建清單（各倉的提交）
+		```
+		只有被 git 追蹤的文件，沒有任何 `.git`。
+		重建時照着 `TswgLib/manifest.json` 逐倉切到指定提交即可；版本號看包根那份。
+	]
+
+	#H[TswgLib 管理腳本][
+		位置由 `proj/TswgLibs.props` 的 `TswgLibsDir` 決定，不在本倉庫裡；產品側只負責轉發。
+		子命令：
+		+ `check`：逐個庫倉檢查有沒有遠端分支、未提交改動、未推送的提交。
+		+ `ver-info [--out <檔案>]`：只寫 TswgLib 的版本清單；不給 `--out` 時印到 stdout。
+		+ `archive --out <目錄>`：輸出 TswgLib 的源碼文件夾（不壓縮）。
+		+ `bundle --product <產品根> --out <目錄> [--product-manifest <檔案>] [--skip-check]`：
+		合成帶產品代碼的完整 tar.gz 與清單。
+		+ `submod pull [--dry-run] [--stage]`：補 `.gitmodules`、初始化缺的倉庫、pull 既有倉庫。
+		+ `submod add <目錄> [--dry-run] [--no-stage] [--allow-unpushed]`：
+		把 TswgLib 第一層既有的 git 倉庫註冊成子模塊。
 	]
 ]
 
-#H[LLM 回覆格式][
-	提示詞要模型回 jsonr，形狀固定為三個鍵：
 
-	```jsonr
-	{
-		"UserInputLang": "zh",
-		"TargetLang": "en",
-		"Translation": R"q7Zx(Translated Text)q7Zx"
+#H[設計說明][
+項目一般分成 庫項目 和 業務項目 兩種。
+庫項目沒甚麼好說的。
+這裏主要說 業務項目
+
+#H[依賴注入][
+	#H[全局依賴注入源][
+		必須要有一個全局的類 叫 Di。
+		見#link("Ngan.Tts/proj/Ngan.Tts.Core/Di.cs")。
+		`Di.SvcProvider`即整個項目最源頭的服務提供源。
+		設計的理由:
+		- 作爲全局的統一`SvcProvider`源
+		- 方便在[不方便構造函數注入]的場合使用`Di.GetRSvc<>()`獲取依賴, 寫法簡便
+	]
+
+	#H[依賴注入裝配][
+		依賴注入裝配統一寫到一處
+		
+		例:
+```cs
+namespace Ngan.Tts.Ui;
+
+public static class DiUi{
+	public static IServiceCollection SetupUi(
+		this IServiceCollection z
+	){
+		z.AddTransient<VmAddWord>();
+		z.AddTransient<VmLearnWords>();
+		z.AddTransient<VmLoginRegister>();
+		...
 	}
-	```
+}
+```
+每個需要配DI的程序集都寫。
+如 是`Ngan.Tts.Windows`就定義`DiWindows`
 
-	+ `TargetLang` 與要求的語言不一致時，這次翻譯算失敗（只跳過那個語言）。
-	+ `Translation` 為 `null` 表示「翻不了」，同樣只跳過那個語言。
-	+ 模型自己加的 markdown 圍欄會被剝掉；回一堆廢話則解析失敗，記日誌、不朗讀。
+		本模板的對應:
+		+ `Ngan.Tts`（共享層）→ `DiCore.SetupCore`（I18n 門面、型別元資料）
+		+ `Ngan.Tts.Server` → `DiServer.SetupServer`（ORM、倉儲、用戶領域服務）
+		+ `Ngan.Tts.Ui` → `DiUi.SetupUi`（內部先呼叫 `SetupCore`）
+		+ 四個宿主 → `DiWindows`／`DiLinux`／`DiAndroid`／`DiBrowser`，各自 `SetupXxx`；
+		入口的 `MkServices` 只剩「`new ServiceCollection()` ＋ `Svc.SetupXxx()` ＋ `BuildServiceProvider()`」
 
-	*為何要生字串*：譯文裡常有引號與換行。用 `R"詞(…)詞"` 包起來，
-	模型不必轉義、我們也不必在解析時還原轉義，兩邊都少一類錯誤。
-
-	*定界詞必須每次由模型自己造*：生字串的結束條件是「遇到 `)詞"`」，
-	所以定界詞若寫死（例如大家都愛用的 `EOF`），譯文裡只要出現 `)EOF"`——
-	翻的是一段程式碼、或原文本身就含這種字串——解析會在那裡**提前收尾**，
-	剩下的內容全變成垃圾，這個語言直接翻不出來。
-	故出廠提示詞明確要求：每次回覆新造一個英數字定界詞、不得重用範例或前一次的詞、
-	且該詞不得出現在譯文裡。範例給的是 `q7Zx` 這種顯然是隨機的詞，
-	免得模型照抄一個「看起來像固定用法」的 `EOF`。
-
-	提示詞本身可以直接改（`Translator.DefaultSystemPrompt` 與每個語言條目的
-	`SystemPrompt`）。程式不會替你拼接任何固定提示詞——那幾段文字就是完整的系統提示詞。
-	出廠的六份提示詞集中在 `proj/RimeTts/Domains/Translate/LlmPrompts.cs`（英文規則與日文規則各一份），
-	改格式規則只改那一處。
-]
-
-#H[操作][
-	+ 啟動：`RimeTts.Cli.exe`（或 `dotnet run --project proj/RimeTts.Cli`）。
-	+ 停止：`Ctrl+C`。
-	+ 打斷當前朗讀：全域 `Esc`（低級鍵盤鉤子，不需要視窗有焦點；它只旁聽，不改按鍵行為）。
-	+ 日誌：`logs/RimeTts.log`（一直追加、不輪替）。
-	*主控台只印重要日誌*（上屏詞、成句、譯文），其餘（HTTP、失敗堆棧、除錯）
-	只寫檔案——這是「邊打字邊聽」時不想被淹掉的那一半。
-]
-
-#H[專案結構][
-	+ `proj/RimeTts`：業務程序集。根目錄放 `Di`／`AppLog`／`KeysErr`／`AppErrTags`／`Todo`
-	（免 using 的符號）；`Infra/` 是程序集地基（`Cfg`／`Json`／`Log`／`Os`）；
-	`Domains/` 是業務功能（`Typing`／`Seg`／`Translate`／`Tts`／`Pipeline`）。
-	+ `proj/RimeTts.Cli`：宿主。只做「建容器、跑流水線」；裝配在 `DiCli`。
-	+ `proj/RimeTts.Test`：樹型測試（CsTreeTest）。
-	+ `proj/RimeTts.Scripts`：維護腳本（`Test`／`TestAotWin`／`GenAppJsonCtx`／`PubWinAot`）。
-
-	目錄判據照 `TswgCsTpl_App`：業務功能進 `Domains/`、程序集地基進 `Infra/`、
-	要免 using 的符號放根命名空間。
-]
-
-#H[建置與驗證][
-	```sh
-	cd RimeTts
-	dotnet build proj/RimeTts.Cli/RimeTts.Cli.csproj -m:1
-	dotnet run --project proj/RimeTts.Test
-	dotnet run --project proj/RimeTts.Scripts -- Test
-	dotnet run --project proj/RimeTts.Scripts -- TestAotWin
-	dotnet run --project proj/RimeTts.Scripts -- GenAppJsonCtx
-	dotnet run --project proj/RimeTts.Scripts -- PubWinAot
-	```
-
-	+ `GenAppJsonCtx`：改了「要以型別往返的 DTO」之後跑一次，它會重寫
-	`proj/RimeTts/Tsinswreng.SrcGen/RimeTts.Gen.g.cs`。生成物要入庫。
-	+ `TestAotWin`：以 NativeAOT 發布測試專案再跑一次，用來檢查有沒有偷偷依賴反射式序列化。
-	2026-11-14 實測：發布成功，發布物上 34 個用例全過（唯一警告是測試自己用反射列舉鍵，
-	那屬測試專屬、可接受）。
-	+ `PubWinAot`：AOT 發布宿主。**預設不另開目錄**，產物落在 SDK 標準位置
-	`proj/RimeTts.Cli/bin/Release/net11.0-windows/win-x64/publish/`（實測 43 MiB，目標機器不必裝 .NET）；
-	要帶去別處才用 `-Out <目錄>`。另有 `-NoAot`（改發 framework-dependent）、`-DryRun`（只印命令）。
-	首次執行會在 exe 同目錄生成 `rimetts.jsonr`。
-
-	#H[AOT 的三個開關與一個坑][
-		`PublishAot` 一律由專案內的條件區塊打開、由各自的屬性名控制：
-		`-p:AotTest=true`（測試專案）、`-p:AotPub=true`（宿主）。**不要**用全域
-		`-p:PublishAot=true`——那是命令列全域屬性，會傳染給被引用的 CsCore，
-		而它有一個 netstandard2.0 目標，那個目標不支援 AOT，整個發布會在
-		`TargetFramework=netstandard2.0` 那裡以 NETSDK1207 失敗。
-
-		#H[已知限制：離線 SAPI 引擎在 AOT 版上不可用][
-			宿主 AOT 發布時，ILC 明確報告 `System.Speech` 的三個 SAPI COM 包裝類
-			（`SpObjectTokenCategory`、`SpDataKey`、`SpObjectToken`）「建構子永遠拋：
-			Invalid IL or CLR metadata」——那是 COM 類型在 AOT 下沒有運行期生成的元資料所致。
-			故 `SystemSpeechTts` 會**探測一次**（真的 new 一個 `SpeechSynthesizer`），
-			失敗就把自己標成不可用並記一條警告，之後 `FallbackTts` 直接跳過它。
-			JIT 版（`dotnet run`）那條退路仍然有效；AOT 版等於只剩 gTTS。
-		]
-
-		#H[mp3 在 AOT 下怎麼播：三層退讓][
-			這一塊最容易踩，且症狀是「一點聲音都沒有、日誌只說 audio play failed」：
-
-			+ **Media Foundation**（`MediaFoundationReader`，也就是 `AudioFileReader` 對 mp3 的預設路徑）
-			在 AOT 下直接拋 `NotSupportedException: COM Interop requires ComWrapper instance
-			registered for marshalling`——NAudio 的 MF 互操作是手寫 `[ComImport]` 介面，
-			而 NativeAOT 已經不提供內建 COM 包裝（`BuiltInComInteropSupport` 在新版 SDK 上不再起作用）。
-			+ **ACM**（`Mp3FileReader`）純 P/Invoke，但實測在 AOT 下也失敗（JIT 下正常）。
-			+ **MCI**（`mciSendString`，`winmm.dll`）對 AOT 友好、實測可用，故它是最後一道。
-
-			結論：`AudioPlayer` 對 mp3 依序試 ACM → MF → MCI，任一成功就播；
-			MF 失敗一次就記住不再試（免得每段音頻都拋一次例外、日誌被灌滿）。
-			mp3 的時長同理走 ACM → MF → MCI 的 `status <alias> length`，
-			拿不到就退回 20 秒保底超時。
-			*wav 不受影響*：`WaveFileReader` 純托管，且 `WaveOutEvent` 只走 winmm P/Invoke。
-		]
+		寫法就是傳統的 `this IServiceCollection z` 擴展方法, 不是 `extension(...)` 塊;
+		回傳同一個集合以便串接。
 	]
 ]
 
-#H[已知限制][
-	+ Windows only：全域 Esc 鉤子、NAudio 播放、SAPI 合成都是 Windows 專屬。
-	非 Windows 上程式會直接拒絕啟動，而不是半殘地跑起來。
-	+ 沒有測試涵蓋真實音頻輸出與 LLM 往返：那兩件事要網絡、要音效卡，
-	故測試只涵蓋解析、映射、排程與換手邏輯（34 個用例）。
-	+ 譯文快取只在記憶體裡，重啟即失；音頻快取在 `tts-output/`，依「語言＋文本」雜湊命名。
-	+ AOT 版的離線語音（SAPI）很可能不可用，見上面「AOT 的三個開關與一個坑」。
+#H[日誌][
+	在每個項目中定義一個`AppLog`作爲日誌門面
+	```cs
+	public class AppLog:DelegatingLogger {
+		public static AppLog Inst => field??=new AppLog();
+	}
+	```
+	其中`DelegatingLogger`是`ILogger`子類型,
+	來自`Tsinswreng.CsLog`
+	在程序入口處爲`AppLog.Inst`初始化。
+	然後`AddSingleton<ILogger>(AppLog.Inst)`,
+	方便依賴注入時就注入ILogger,
+	不方便依賴注入時就直接調用全局可用的`AppLog.Inst`。
+	優先用便攜的擴展方法 在`AppLogExtn`中,
+	不用每次都`.Inst`。
+
+	各宿主的內層實現:
+	+ Windows: `MkrLoggerFile.ConsoleEtFile`
+	（主控台 ＋ 檔案雙寫，位於 Biz 層，服務端也可用。桌面是 WinExe, 雙擊啟動時沒有終端,
+	故從終端跑能當場看到、雙擊啟動則留下 `Data/logs/<應用名>.log` 事後查。
+	參照 `Ngan.Dict` 的 Console ＋ File 雙 sink; 本模板不引入 Serilog,
+	用 `AddConsole()` ＋ 自製 `FileLoggerProvider` 達到同樣效果）
+	+ Android: `AndroidLogger`（logcat, 固定 tag 便於單獨過濾）
+	+ Linux／Browser: `MkrLogger.Console`（標準輸出; WASM 下 stdout 被導向開發者工具）
+
+	共用基礎依賴（CsSql／CsKeyNode／CsErr／CsI18n／CsRefl／CsU128Id）與強類型 Id 的
+	源生成器、模板, 一律寫在 `proj/Directory.Build.props`, 各 csproj 不再重複聲明。
+]
+
+#H[配置][
+	客戶端配置是兩份檔案疊起來的：只讀一份在前，可寫一份在後。
+	同一個鍵兩邊都有時，只讀那份贏。
+
+	#H[只讀配置][
+		由啟動參數指定：
+
+		```sh
+		Ngan.Tts.Windows.exe --cfg D:/cfg/app.json
+		```
+
+		沒給 `--cfg` 時，用用戶資料目錄（`Data/`）下的 `App.json`。
+		顯式給了路徑但檔案不存在，啟動直接失敗；那通常是把路徑打錯了，不該靜默變成空配置。
+
+		檔案內容是 jsonr，副檔名仍是 `.json`。
+		所以可以寫 `//` 註釋，也可以把多行文本寫成 raw string 而不必轉義。
+	]
+
+	#H[可寫配置][
+		位置由只讀配置裡的 `RwCfgPath` 決定，預設是 `Data/App.Rw.json`。
+		相對路徑以用戶資料目錄（`Data/`）為基準；絕對路徑照用。
+
+		```json
+		{
+		  // 相對用戶資料目錄
+		  "RwCfgPath": "App.Rw.json",
+		  "Lang": "zh-Hant"
+		}
+		```
+
+		程式保存配置時只寫這一份，不會動只讀那份；
+		寫出時會把 JSON 轉回 jsonr，多行文本仍然不需要轉義。
+	]
+
+	#H[啟動參數][
+		桌面兩頭（Windows、Linux）認 `--cfg <路徑>` 與 `--cfg=<路徑>` 兩種寫法。
+		Android 沒有命令列，走預設位置；Browser 沒有檔案系統。
+	]
+]
+
+
+#H[異常與標籤約定][
+	用 `Tsinswreng.CsErr`庫。
+	參見
+	- KeysErr
+	- AppErrTags
+
+	+ 默認＝公開可見的業務異常：`ErrNode.Mk` 造出的鍵不帶標籤，前端會翻成文案給用戶看
+	+ 只有「不可示人」的情況才自己加 `AppErrTags.Private`／`AppErrTags.SysErr`；
+	`GlobalErrHandler` 會把帶這兩個標籤的錯換成 `Error/Common/UnknownErr`，詳情只進日誌
+	+ 新增錯誤鍵分組時，父節點要用 `ErrRoot.Node`，*不要*用 `KeysErr._Root`：
+	分組類初始化時讀外層類的成員會觸發外層類初始化，而外層類初始化又要讀 `KeysErr.All`（內含分組成員），
+	CLR 不允許重入，`All` 就會永久帶着 null。根搬到獨立類型 `ErrRoot` 就是為了斷開這個環
+]
+
+#H[界面文案與譯文][
+	待完善
+]
+
+#H[基本存儲區路徑][
+	對于[不運行在瀏覽器環境中]的程序,
+	要爲應用程式所在目錄與用戶資料目錄做抽像:
+	#link("Ngan.Tts/proj/Ngan.Tts.Core/Infra/IAppPaths.cs")
+
+	`GetBaseDir()` 是程式檔案所在目錄；`GetDataDir()` 是其中的 `Data/`，
+	用戶配置、日誌等可寫資料放在後者。語言包是程式資源，仍在 `GetBaseDir()` 下。
+
+	實現參考:
+	+ 桌面（可執行檔所在目錄）:
+	#link("Ngan.Tts/proj/Ngan.Tts.Biz.LocalClient/Infra/AppPathsDirBase.cs")
+	+ Android（應用的外部私有目錄）:
+	#link("Ngan.Tts/proj/Avalonia/Ngan.Tts.Android/AppPathsAndroidExternalFilesDir.cs")
+	+ Browser（沒有檔案系統）: 不使用 `IAppPaths`，也不註冊任何實現。
+
+	非 Browser 的三個入口都要在建立容器時把自己那一份註冊進容器；
+	Browser 只註冊 `IServerUrl` 等它真正需要的契約。
+]
+
+#H[基 遠端Api Url][
+```cs
+public partial interface IServerUrl {
+	public str GetBaseUrl();
+}
+```
+見#link("Ngan.Tts/proj/Ngan.Tts.Client/Infra/IServerUrl.cs")。
+它與 `IAppPaths` 無關；本地客戶端用 `DfltBaseUrl`，Browser 宿主用 `BrowserBaseUrl`。
+]
+
+#H[JSON 序列化與源碼生成][
+	`Infra/Json/AppJson.cs`
+	+ 可序列化標記：`proj/Ngan.Tts/Common/Json/IAppSerializable.cs`
+	實現它 ＝ 這個型別要能被 JSON 源生成器認識。打在公共介面上（`IPoBase`、`IIdUInt128`）比逐個類打更省。
+	+ 生成：`proj/Ngan.Tts.Scripts` 的 `GenAppJsonCtx`——用 Roslyn（MSBuildWorkspace）載入
+	`proj/Ngan.Tts/Ngan.Tts.csproj`，掃標記接口的實現者，產出
+	`proj/Ngan.Tts/Tsinswreng.SrcGen/Ngan.Tts.Gen.g.cs`（`[JsonSerializable]` ＋ 轉換器清單）。
+	+ 執行期：`AppJsonCtx`（選項 ＋ 轉換器掛載）、`AppJson`（靜態門面，`AppJson.Inst`）、
+	
+	#H[怎麼用][
+		+ 需要序列化／反序列化：注入 `IJsonSerializer`（`DiCore.SetupCore` 已註冊），
+		拿不到注入的場合用 `AppJson.Inst`；兩者是*同一個實例*。
+		+ 加了新的 DTO／實體／強類型 Id：先讓它實現 `IAppSerializable`（或掛到已打標記的介面上），
+		再跑一次生成器：
+		`dotnet run --project proj/Ngan.Tts.Scripts -- GenAppJsonCtx`
+	]
+ 
+	#H[兩個踩過的坑][
+		+ *靜態初始化順序*：`AppJsonCtx.WireOptions` 不能寫成靜態字段初始化器去讀
+		`AppJsonCtx.Default`——生成檔裡的 `Default` 可能還沒初始化，拿到 null 後
+		`TypeInfoResolver` 就靜默變 null，JIT 下一切正常（退回反射）、AOT 下才炸。
+		現寫法 `=> field ??=` 延遲到第一次使用，並在建構期檢查 resolver 非 null、否則直接拋。
+		+ *STJ 有兩份選項表面*：生成期的 `[JsonSourceGenerationOptions]`（在生成檔裡）與
+		運行期的 `WireOptions` 是兩份獨立配置，兩邊不一致時同一個型別走不同路徑會寫出不同結果。
+		改一處就要同改另一處，生成檔裡那段註釋也寫了同樣的提醒。
+	]
+]
+
+
+	#H[全局可用符號][
+	確保以下符號不需要額外引用其他命名空間就能直接使用:
+	- `Di`
+	- `AppLog`
+	- `Todo`
+	- `KeysErr`
+	要麼就置于根命名空間的直接子層(在本項目中即`Ngan.Tts`),
+	要麼就用`global using`實現。
+	目前 `Tsinswreng.CsErr` 走全域 using（`proj/TypeAlias.cs` 與 `Frontend/GlobalUsing.cs`），故拋錯處只寫 `KeysErr.X.ToErr(...)` 即可。
+]
 ]

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<!-- 用例一律異步簽名，同步邏輯直接返回 NIL，故容忍「無 await 的異步方法」。 -->
+		<NoWarn>$(NoWarn);CS1998</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 測試框架走本地源：NuGet 上的 0.1.1-alpha 與本地 0.2.0-alpha 的 API 不相容。
+			 路徑由 TswgLibs.props 的 TswgLibsDir 給，庫搬家時只改那一處。 -->
+		<ProjectReference Include="$(TswgLibsDir)CsTreeTest/proj/Tsinswreng.CsTreeTest/Tsinswreng.CsTreeTest.csproj" />
+
+		<!-- 業務程序集：測試類要經專案的 Di 取被測服務。
+			 舊版刻意不引用它是因為 CsTreeTest 0.1.1-alpha 執行期仍要找舊型別 ToolU128Id
+			 （本地已改名 U128IdExtn，一旦同時出現就在建 TestNode 時拋 TypeLoadException）；
+			 0.2.0-alpha 已經沒有那個依賴，這條限制隨之解除。 -->
+		<ProjectReference Include="../../Ngan.Tts.Core/Ngan.Tts.Core.csproj" />
+		<!-- 業務程序集：TTS 的實現在 Biz（成句、翻譯、合成、編排），測試類直接 new 它們。
+			 本地客戶端那份只為了配置門面（AppCfg）與路徑（AppPathsDirBase）。 -->
+		<ProjectReference Include="../../Ngan.Tts.Biz/Ngan.Tts.Biz.csproj" />
+		<ProjectReference Include="../../Ngan.Tts.Biz.LocalClient/Ngan.Tts.Biz.LocalClient.csproj" />
+	</ItemGroup>
+
+</Project>

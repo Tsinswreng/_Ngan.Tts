@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 連線與認證：發請求的通道、登錄、會話。
+		 與業務實現無關，故不依賴 Biz 或 Biz.LocalClient；換 gRPC 也不改這層的名字。 -->
+	<PropertyGroup>
+		<RootNamespace>Ngan.Tts.Client.Net</RootNamespace>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Tts.Core/Ngan.Tts.Core.csproj" />
+		<ProjectReference Include="../Ngan.Tts.Client/Ngan.Tts.Client.csproj" />
+	</ItemGroup>
+
+</Project>

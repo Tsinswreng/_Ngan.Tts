@@ -1,26 +1,14 @@
-namespace Ngan.Tts.Scripts;
+namespace Ngan.Tts.Core.Scripts;
 
-[Doc($$"""
-以 `dotnet run` 直接運行測試專案（非 AOT 的快速驗證）。
-""")]
+using Tsinswreng.CsSh;
+using static Tsinswreng.CsSh.ShGlobal;
+
+/// 以 dotnet run 直接運行 Ngan.Tts.Core.Test 測試專案。
+/// Test 命令的流程實現。
 internal static partial class Test{
-
-	[Doc("執行測試；失敗時以非零退出碼結束。")]
-	internal static partial Task Main(ISCtx Ctx, CT Ct);
-}
-
-[Doc($$"""
-以 win-x64 NativeAOT 發布測試專案並運行發布物，驗證剪裁後測試仍全部通過。
-
-*為何測的是測試專案而不是宿主*：宿主會拖進 NAudio 與 System.Speech（Windows COM），
-那兩者能否 AOT 不是本專案能決定的；而測試專案涵蓋了業務程序集裡所有不含原生的邏輯，
-足以回答「業務層有沒有引入反射式序列化／動態代碼」這個問題。
-
-*為何發布命令要顯式帶 `-p:PublishAot=true`*：`proj/Directory.Build.props` 全域關掉了 AOT
-（理由見該檔），故 AOT 只在這一條命令上開啟。
-""")]
-internal static partial class TestAotWin{
-
-	[Doc("執行：publish → 運行 publish 目錄下的測試 exe。")]
-	internal static partial Task Main(ISCtx Ctx, CT Ct);
+	/// 執行測試；失敗時以非零退出碼結束。
+	internal static async Task Main(ISCtx Ctx, CT Ct){
+		// dotnet run 會自動還原並建置；輸出必須轉送終端，否則看不到測試結果。
+		await Exe("dotnet", ["run", "--project", Ctx.RootDir/"proj/Test/Ngan.Tts.Test/Ngan.Tts.Test.csproj"], Ct);
+	}
 }

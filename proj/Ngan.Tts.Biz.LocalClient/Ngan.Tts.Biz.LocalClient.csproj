@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 本地客戶端後端：客戶端設施的實現與注入（應用儲存區、配置門面、本地庫）。
+		 作業系統能力仍由各宿主實現契約，本層只負責把它們組裝起來。 -->
+	<PropertyGroup>
+		<RootNamespace>Ngan.Tts.Biz.LocalClient</RootNamespace>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Ngan.Tts.Core/Ngan.Tts.Core.csproj" />
+		<ProjectReference Include="../Ngan.Tts.Client/Ngan.Tts.Client.csproj" />
+		<ProjectReference Include="../Ngan.Tts.Biz/Ngan.Tts.Biz.csproj" />
+	</ItemGroup>
+
+</Project>

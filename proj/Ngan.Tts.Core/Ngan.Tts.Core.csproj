@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- 業務／共享程序集：跨端契約（DTO、服務接口）、強類型 Id、I18n 與異常鍵都在這裡。
+		 服務端與 Ui 都引用本專案；本專案自身不依賴任何數據庫或 UI 框架。
+
+		 *共用基礎依賴不放這裡*：本地基礎庫（CsKeyNode／CsErr／CsI18n／CsU128Id／CsRefl／CsSql）
+		 與強類型 Id 的源生成器／模板，一律寫在 ../Directory.Build.props——
+		 那是所有專案共用的地基，寫在各 csproj 會漂移。本檔只留「只有這個專案才有」的東西。 -->
+	<PropertyGroup>
+		<RootNamespace>Ngan.Tts</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- 版本清單由 StampBuildInfo 寫出，建置時原樣嵌進組件；執行期靠資源名讀取，
+			 故不依賴檔案系統、也不怕複製到別的位置。
+			 LogicalName 固定成 manifest.json，換組件名或搬專案都不會對不上。 -->
+		<EmbeddedResource Include="..\manifest.json" LogicalName="manifest.json" />
+	</ItemGroup>
+
+</Project>
+

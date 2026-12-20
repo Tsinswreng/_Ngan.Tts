@@ -1,0 +1,71 @@
+<Project>
+
+	<!-- 本目錄有自己的 TypeAlias.cs；先告訴上層跳過它那份，避免同一個別名被編入兩次。 -->
+	<PropertyGroup>
+		<NoProjTypeAlias>true</NoProjTypeAlias>
+	</PropertyGroup>
+
+	<!-- MSBuild 只會自動採用最近一份 Directory.Build.props；本目錄已有一份，
+		 故必須手動 import 上層 proj/Directory.Build.props。
+		 版本（NetTfm／TargetFramework）、型別別名與 TswgLibsDir 都在那裏。 -->
+	<Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+
+	<!-- 前端（Avalonia）共通設定。此檔位於 Frontend/ 之下，是 MSBuild 對本目錄下所有專案
+		 找到的「最近一份」Directory.Build.props；上層共用設定由上面那行 import 取得。
+
+		 放這裡的理由：五個前端程序集（Ui／Windows／Linux／Android／Browser）
+		 的 Avalonia 版本與共用依賴必須完全一致，一處改動全體生效。 -->
+	<PropertyGroup>
+
+		<!-- Avalonia 的遙測目標（AvaloniaStats）會寫 %LOCALAPPDATA%\AvaloniaUI\BuildServices\buildtasks.log；
+			 該路徑不可寫時建置會在編譯之前就以 MSB4018 失敗，錯誤訊息看起來與程式碼無關。
+			 清空本屬性即可讓該目標不執行（此屬性只被該目標使用）。 -->
+		<UsedAvaloniaProducts></UsedAvaloniaProducts>
+
+		<!-- 全域不開 PublishAot：上層 props 對後端專案開了它，但前端只有桌面兩個頭要 NativeAOT，
+			 Android 與 Browser 不支援該屬性（開著會讓還原去找桌面版 ILCompiler 套件）。
+			 需要的頭各自在自己的 csproj 打開。 -->
+		<PublishAot>false</PublishAot>
+	</PropertyGroup>
+
+	<!-- 型別別名與全域 using：前端專案取不到上層 proj/TypeAlias.cs，故在此各自編入一份。 -->
+	<ItemGroup>
+		<Compile Include="$(MSBuildThisFileDirectory)TypeAlias.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)GlobalUsing.cs" />
+	</ItemGroup>
+
+	<!-- 前端的共用依賴。版本一律寫在這裡，前端各專案不得自行寫死版本號。 -->
+	<ItemGroup>
+		<!-- [Doc] 註解屬性（Tsinswreng.CsCore）。 -->
+		<PackageReference Include="Tsinswreng.CsCore" Version="0.0.1-alpha" />
+
+		<!-- Avalonia 本體與聲明式寫法。
+			 Markup.Declarative 自帶的源生成器是以 Roslyn 5.3 構建的，本機 SDK 10.0.101
+			 的編譯器是 5.0，會被以 CS9057 拒用、整套鏈式擴展方法（Text／Content／OnClick…）
+			 全部不存在；MarkupDeclarative.Roslyn4 是同一生成器的 Roslyn 4.x 重建版，
+			 它的 buildTransitive target 會按檔名把 5.3 那個移出分析器集合，只跑 4.x 版。
+			 兩個套件必須成對出現，缺一不可。 -->
+		<PackageReference Include="Avalonia" Version="12.1.4" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+		<PackageReference Include="Avalonia.Markup.Declarative" Version="12.1.1" />
+		<PackageReference Include="MarkupDeclarative.Roslyn4" Version="12.1.0" PrivateAssets="all" />
+
+		<!-- 順序佈局容器（StackGrid）：走**本地專案引用**。
+			 理由：NuGet 上最新的 0.0.2-alpha 只有舊的 `GridStack`，
+			 現行規範要用的 `StackGrid`（Grid 的自動落號子類）只存在於本地倉庫源碼裡。
+			 發佈新套件後可換回 PackageReference。 -->
+		<ProjectReference Include="$(TswgLibsDir)Avln.Grid/proj/Tsinswreng.Avln.Grid/Tsinswreng.Avln.Grid.csproj" />
+
+		<!-- ObservableObject／SetProperty：Vm 的屬性通知。 -->
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+	</ItemGroup>
+
+
+</Project>
+
