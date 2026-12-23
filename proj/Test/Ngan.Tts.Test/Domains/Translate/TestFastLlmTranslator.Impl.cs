@@ -35,7 +35,13 @@ public partial class TestFastLlmTranslator{
 	""")]
 	static (FastLlmTranslator Tr, FakeHandler Http, TranslationCache Cache) Mk(str AssistantContent){
 		var Http = new FakeHandler(AssistantContent);
-		var Cache = new TranslationCache(16);
+		// 落盤檔放在系統暫存目錄的唯一路徑（測試用；不清理也不影響判斷——容量 16 的 LRU）。
+		var Cache = new TranslationCache(
+			16
+			,Path.Combine(Path.GetTempPath(), $"ngan-tts-test-{Guid.NewGuid():N}.json")
+			,TimeProvider.System
+			,NullLogger<TranslationCache>.Instance
+		);
 		var Opt = new OptTranslator{
 			ApiKey = "sk-test",
 			BaseUrl = "https://example.test/v1/chat",
@@ -44,7 +50,9 @@ public partial class TestFastLlmTranslator{
 			CacheCapacity = 16,
 			DefaultSystemPrompt = "p",
 		};
-		var Tr = new FastLlmTranslator(Opt, new HttpClient(Http), Cache, NullLogger<FastLlmTranslator>.Instance);
+		var Tr = new FastLlmTranslator(
+			Opt, new HttpClient(Http), Cache, TimeProvider.System, NullLogger<FastLlmTranslator>.Instance
+		);
 		return (Tr, Http, Cache);
 	}
 
@@ -67,6 +75,68 @@ public partial class TestFastLlmTranslator{
 		this.AddTestCase(nameof(ParseFailure_IsNotCached), ParseFailure_IsNotCached!);
 		this.AddTestCase(nameof(LangMismatch_IsNotCached), LangMismatch_IsNotCached!);
 		this.AddTestCase(nameof(Success_IsCached), Success_IsCached!);
+		this.AddTestCase(nameof(Cache_PersistsAcrossInstances), Cache_PersistsAcrossInstances!);
+		this.AddTestCase(nameof(Words_TravelWithTranslation), Words_TravelWithTranslation!);
+	}
+
+	[Doc("帶詞表的成功正文（含一項無效條目——翻譯器要洗掉它）。")]
+	const str OkAnswerWithWords = $$"""
+		{"UserInputLang":"zh","TargetLang":"it","Translation":"sentirai cantare","Words":[
+			{"Word":"sentirai","Gloss":"you will hear"},
+			{"Word":"","Gloss":"empty word must be dropped"}
+		]}
+		""";
+
+	public partial async Task<nil> Words_TravelWithTranslation(obj? O){
+		var T = Assert.IsTrue;
+		var (Tr, _, _) = Mk(OkAnswerWithWords);
+		var Req = new ReqTranslate{ SourceText = "你好", TargetLanguage = "it", SystemPrompt = "s", GlossLanguage = "en" };
+
+		var R = await Tr.Translate(Req, default);
+
+		T(R.TranslatedText == "sentirai cantare", "譯文應照常解析");
+		T(R.Words is { Count: 1 }, $"無效詞表條目應被洗掉，剩 1 項，實際 {R.Words?.Count}");
+		T(R.Words?[0].Word == "sentirai" && R.Words?[0].Gloss == "you will hear", "詞表內容不符");
+		return NIL;
+	}
+
+	public partial async Task<nil> Cache_PersistsAcrossInstances(obj? O){
+		var T = Assert.IsTrue;
+		// 同一個落盤檔：第一個實例寫入、第二個實例（模擬重啓）讀回，第二次不該再發請求。
+		var Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"ngan-tts-cache-{Guid.NewGuid():N}.json");
+		FakeHandler Http2;
+		{
+			var Http = new FakeHandler(OkAnswer);
+			var Cache = new TranslationCache(16, Path, TimeProvider.System, NullLogger<TranslationCache>.Instance);
+			var Tr = new FastLlmTranslator(
+				MkOpt(), new HttpClient(Http), Cache, TimeProvider.System, NullLogger<FastLlmTranslator>.Instance
+			);
+			_ = await Tr.Translate(MkReq(), default);
+			Cache.Flush();
+		}
+		{
+			Http2 = new FakeHandler(OkAnswer);
+			var Cache2 = new TranslationCache(16, Path, TimeProvider.System, NullLogger<TranslationCache>.Instance);
+			var Tr2 = new FastLlmTranslator(
+				MkOpt(), new HttpClient(Http2), Cache2, TimeProvider.System, NullLogger<FastLlmTranslator>.Instance
+			);
+			var R = await Tr2.Translate(MkReq(), default);
+			T(R.TranslatedText == "こんにちは", "重啓後應從落盤檔命中譯文");
+		}
+		T(Http2.Hits == 0, $"落盤快取命中則不該再發請求，實際 {Http2.Hits} 次");
+		return NIL;
+	}
+
+	[Doc("測試用的翻譯選項（與 Mk 一致；單獨抽出供兩個實例共用）。")]
+	static OptTranslator MkOpt(){
+		return new OptTranslator{
+			ApiKey = "sk-test",
+			BaseUrl = "https://example.test/v1/chat",
+			Model = "test-model",
+			TimeoutSec = 5,
+			CacheCapacity = 16,
+			DefaultSystemPrompt = "p",
+		};
 	}
 
 	public partial async Task<nil> ModelNull_IsCached(obj? O){

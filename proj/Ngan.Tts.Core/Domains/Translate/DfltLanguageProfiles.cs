@@ -47,7 +47,8 @@ public static class DfltLanguageProfiles{
 	造一個語言條目。
 	#Prm[{{nameof(Language)}}][目標語言代碼。]
 	#Prm[{{nameof(Prompt)}}][本語言的提示詞。]
-	#Rtn[引擎清單留空——表示用全局的 `OptTts.Engines`。]
+	#Rtn[引擎清單與逐詞三鍵均留空——引擎用全局的；逐詞默認關閉
+	（出廠配置不替使用者決定哪個語言要逐詞）。]
 	""")]
 	static LanguageProfile Mk(str Language, str Prompt){
 		return new LanguageProfile{

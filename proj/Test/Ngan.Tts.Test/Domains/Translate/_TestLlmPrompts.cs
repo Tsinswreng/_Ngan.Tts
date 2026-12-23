@@ -15,6 +15,7 @@ public partial class TestLlmPrompts : Tester{
 	[Doc("掛上分片。")]
 	public override void Init(){
 		RegisterPrompts();
+		RegisterWordRules();
 	}
 }
 
@@ -37,4 +38,16 @@ public partial class TestLlmPrompts{
 
 	[Doc("兜底提示詞與語言清單第一項（英文）必須是同一段文字，不能各寫一份。")]
 	public partial Task<nil> En_MatchesDefaultPrompt(obj? O);
+
+	[Doc("逐詞規則段：帶 Words 的回應示例能被解析器讀懂（提示詞與解析端的契約）。")]
+	public partial Task<nil> WordRules_Example_IsValidJsonr(obj? O);
+
+	[Doc("逐詞規則段必須指明釋義語言與 Words 鍵。")]
+	public partial Task<nil> WordRules_RequireGlossLang(obj? O);
+
+	[Doc("逐詞規則段必須要求表面形式、禁止還原原形。")]
+	public partial Task<nil> WordRules_KeepSurfaceForm(obj? O);
+
+	[Doc("把逐詞分片的用例掛上。")]
+	public partial void RegisterWordRules();
 }

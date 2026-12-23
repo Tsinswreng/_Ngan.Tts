@@ -77,4 +77,44 @@ public partial class TestLlmPrompts{
 			yield return Profile.SystemPrompt;
 		}
 	}
+
+	public partial void RegisterWordRules(){
+		this.AddTestCase(nameof(WordRules_Example_IsValidJsonr), WordRules_Example_IsValidJsonr!);
+		this.AddTestCase(nameof(WordRules_RequireGlossLang), WordRules_RequireGlossLang!);
+		this.AddTestCase(nameof(WordRules_KeepSurfaceForm), WordRules_KeepSurfaceForm!);
+	}
+
+	[Doc($$"""
+	帶 Words 的最小回應示例：與 {{nameof(LlmPrompts.MkWordRules)}} 規定的形狀一致
+	（同樣的鍵、同樣的生字串風格），用來驗證解析端與提示詞約定相容。
+	""")]
+	static str WordRulesExample(){
+		return $$"""{"UserInputLang":"zh","TargetLang":"it","Translation":R"Xk7q(sentirai cantare)Xk7q","Words":[{"Word":R"Xk7q(sentirai)Xk7q","Gloss":R"Xk7q(you will hear)Xk7q"}]}""";
+	}
+
+	public partial async Task<nil> WordRules_Example_IsValidJsonr(obj? O){
+		var T = Assert.IsTrue;
+		var Answer = LlmAnswerReader.ParseAnswer(WordRulesExample());
+		T(Answer is not null, "帶 Words 的回應應可解析");
+		T(Answer?.Words is { Count: 1 }, $"詞表應有一項，實際 {Answer?.Words?.Count}");
+		T(Answer?.Words?[0].Word == "sentirai", "Word 應保留表面形式");
+		T(Answer?.Words?[0].Gloss == "you will hear", "Gloss 應是釋義");
+		return NIL;
+	}
+
+	public partial async Task<nil> WordRules_RequireGlossLang(obj? O){
+		var T = Assert.IsTrue;
+		var Rules = LlmPrompts.MkWordRules("en");
+		T(Rules.Contains("written in en", StringComparison.Ordinal), "規則段必須指明釋義語言");
+		T(Rules.Contains("\"Words\"", StringComparison.Ordinal), "規則段必須規定 Words 鍵");
+		return NIL;
+	}
+
+	public partial async Task<nil> WordRules_KeepSurfaceForm(obj? O){
+		var T = Assert.IsTrue;
+		var Rules = LlmPrompts.MkWordRules("en");
+		T(Rules.Contains("surface form", StringComparison.Ordinal), "規則必須要求表面形式");
+		T(Rules.Contains("do not lemmatize", StringComparison.Ordinal), "規則必須禁止還原原形");
+		return NIL;
+	}
 }

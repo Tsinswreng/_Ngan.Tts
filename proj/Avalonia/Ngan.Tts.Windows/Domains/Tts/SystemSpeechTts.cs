@@ -29,6 +29,7 @@ Windows 自帶的離線 TTS（SAPI）：把文本合成成 wav 檔。
 """)]
 public class SystemSpeechTts(
 	OptTts Opt,
+	IAudioCacheIndex CacheIndex,
 	ILogger<SystemSpeechTts> Log
 ):ITtsEngine{
 
@@ -101,6 +102,8 @@ public class SystemSpeechTts(
 		// 命名規則（含語言段）見 TtsCacheFile——兩個引擎必須共用同一份。
 		var WavPath = TtsCacheFile.MkPath(Opt.OutputDir, "system_speech", Lang, Text, ".wav");
 		if(File.Exists(WavPath)){
+			// 向索引報一聲命中（缺條目會自癒補建），與 gTTS 同一口徑。
+			CacheIndex.OnHit(EngineName, Lang, Text, WavPath);
 			return WavPath;
 		}
 
@@ -114,6 +117,7 @@ public class SystemSpeechTts(
 			TtsCacheFile.TryDel(WavPath);
 			throw;
 		}
+		CacheIndex.OnGenerate(EngineName, Lang, Text, WavPath);
 		Log.LogDebug("system speech audio generated. file={File}", WavPath);
 		return WavPath;
 	}

@@ -18,6 +18,16 @@ public record ReqTranslate{
 
 	[Doc("本次使用的系統提示詞；空串＝用 OptTranslator.DefaultSystemPrompt。")]
 	public str SystemPrompt{get;set;} = "";
+
+	[Doc($$"""
+	逐詞釋義的語言代碼（如 `en`）。空串＝普通翻譯（不要詞表）。
+
+	*為何放在請求上*：逐詞模式是逐語言條目開關（{{nameof(LanguageProfile.WordByWord)}}），
+	同一個翻譯器要為不同語言決定「要不要詞表、釋義用什麼語言寫」；
+	非空時翻譯器會在基本提示詞之後附加詞表規則段（見 {{nameof(LlmPrompts.MkWordRules)}}），
+	故它參與快取鍵——換釋義語言＝換提示詞＝一次新的翻譯，語義正確。
+	""")]
+	public str GlossLanguage{get;set;} = "";
 }
 
 [Doc($$"""
@@ -37,6 +47,12 @@ public record RespTranslate{
 
 	[Doc("譯文；無法翻譯時為 null。")]
 	public str? TranslatedText{get;set;}
+
+	[Doc($$"""
+	逐詞詞表（{{nameof(DtoWordGloss)}} 的有序清單）；沒要求（{{nameof(ReqTranslate.GlossLanguage)}} 為空）
+	或模型沒給時為 null。逐詞模式拿它決定「先唸哪些單詞與釋義」。
+	""")]
+	public IList<DtoWordGloss>? Words{get;set;}
 }
 
 [Doc($$"""
@@ -69,9 +85,14 @@ LLM 回應內容的形狀——**我們自己用提示詞規定的格式**。
 	{
 		"UserInputLang": "zh",
 		"TargetLang": "en",
-		"Translation": R"q7Zx(Translated Text)q7Zx"
+		"Translation": R"q7Zx(Translated Text)q7Zx",
+		"Words": [
+			{"Word": R"q7Zx(translated)q7Zx", "Gloss": R"q7Zx(翻译的)q7Zx"}
+		]
 	}
 	```
+
+	`Words` 只在提示詞要求時出現（見 {{nameof(LlmPrompts.MkWordRules)}}）。
 
 *定界詞是模型每次自己造的*（理由見 {{nameof(LlmPrompts)}}）：生字串在遇到
 `)定界詞"` 時收尾，故定界詞若寫死，譯文裡出現同一個字串就會被提前截斷。
@@ -87,4 +108,7 @@ public class ResLlm : IAppSerializable{
 
 	[Doc("譯文；模型表明翻不了時為 null。")]
 	public str? Translation{get;set;}
+
+	[Doc("逐詞詞表；提示詞沒要求或模型沒給時為 null。條目缺 Word 或 Gloss 的會在翻譯器裡被丟掉。")]
+	public IList<DtoWordGloss>? Words{get;set;}
 }

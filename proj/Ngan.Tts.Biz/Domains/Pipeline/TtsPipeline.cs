@@ -3,6 +3,7 @@ namespace Ngan.Tts.Biz.Domains.Pipeline;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using Ngan.Tts.Biz.Domains.Seg;
+using Ngan.Tts.Biz.Infra.Cache;
 using Ngan.Tts.Core.Domains.Seg;
 using Ngan.Tts.Core.Domains.Typing;
 using Ngan.Tts.Core.Infra;
@@ -47,6 +48,7 @@ public class TtsPipeline(
 	,ISentenceFanout Fanout
 	,IAudioPlaylist Playlist
 	,IGlobalCancelHotkey Hotkey
+	,IEnumerable<IFlushableCache> Flushables
 	,ILogger<TtsPipeline> Log
 ):ISvcTts{
 
@@ -85,6 +87,10 @@ public class TtsPipeline(
 			Playlist.Complete();
 			Playlist.CancelCurrent();
 			Buffer.Clear();
+			// 落盤快取的最後一次寫出：髒數據不帶出進程（去抖窗口內攢下的統計也在這裏補齊）。
+			foreach(var Flushable in Flushables){
+				Flushable.Flush();
+			}
 			await Listener.StopAsync(CancellationToken.None);
 			Hotkey.Dispose();
 			Log.LogInformation("rime tts pipeline stopped");
@@ -204,11 +210,17 @@ public class TtsPipeline(
 		return NIL;
 	}
 
-	[Doc("定時檢查「閒置夠久了就成句」。")]
+	[Doc($$"""
+	定時檢查「閒置夠久了就成句」；順帶敲一下落盤快取的去抖寫
+	（{{nameof(IFlushableCache.FlushDebounced)}}——快取自己決定要不要真的寫，這裏只負責提醒）。
+	""")]
 	async Task<nil> SegmentLoopAsync(CT Ct){
 		using var Timer = new PeriodicTimer(SegmentTick);
 		while(await Timer.WaitForNextTickAsync(Ct)){
 			Emit(Buffer.TryFlushByIdle());
+			foreach(var Flushable in Flushables){
+				Flushable.FlushDebounced();
+			}
 		}
 		return NIL;
 	}

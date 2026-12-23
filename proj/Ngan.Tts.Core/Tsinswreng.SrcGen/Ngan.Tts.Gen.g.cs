@@ -7,8 +7,18 @@ namespace Ngan.Tts.Core.Infra.Json;
 using System.Text.Json.Serialization;
 
 // ===== AppJsonCtx：JsonSerializable 註冊（必須集中於此宣告）=====
+[JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Translate.DtoTranslateCacheEntry))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Translate.DtoTranslateCacheEntry>))]
+[JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Translate.DtoTranslateCacheFile))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Translate.DtoTranslateCacheFile>))]
+[JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Translate.DtoWordGloss))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Translate.DtoWordGloss>))]
 [JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Translate.ResLlm))]
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Translate.ResLlm>))]
+[JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Tts.DtoAudioCacheEntry))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Tts.DtoAudioCacheEntry>))]
+[JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Tts.DtoAudioCacheIndex))]
+[JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Tts.DtoAudioCacheIndex>))]
 [JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.Typing.DtoLuaEvent))]
 [JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Ngan.Tts.Core.Domains.Typing.DtoLuaEvent>))]
 [JsonSerializable(typeof(global::Ngan.Tts.Core.Domains.User.Dto.ReqLogin))]

@@ -99,4 +99,44 @@ Rules:
 - Do not wrap the whole answer in markdown fences.
 """;
 	}
+
+	[Doc($$"""
+	逐詞模式的附加規則段（英文規則），追加在任何語言的基本提示詞之後（2026-12-23 需求）。
+
+	*為何是「附加段」而不是另造一套提示詞*：翻譯任務＋jsonr 協議與「附帶詞表」是兩件正交的事；
+	做成可追加的一段，任何語言的基本提示詞（含日文那份）都能直接接上，
+	六份出廠提示詞與盯着它們的測試也不必動。
+
+	*為何忽略列表不進提示詞*：過濾在本地做（見 {{nameof(LanguageProfile.IgnoreWords)}}）。
+	提示詞裡帶上忽略列表的話，改一個詞就等於換提示詞，整個譯文快取跟著失效——
+	為省幾個詞的輸出賠上全部快取，不值得。
+
+	#Prm[{{nameof(GlossLang)}}][釋義語言代碼；詞表的 Gloss 要用這個語言寫。]
+	#Rtn[可直接接在基本提示詞後面的規則段（前面自帶一個空行）。]
+	""")]
+	public static str MkWordRules(str GlossLang){
+		return $$"""
+
+
+Additionally, also output a word-by-word gloss of YOUR translated text:
+return one single jsonr object with the keys "UserInputLang", "TargetLang", "Translation"
+and "Words", where "Words" is an array placed after "Translation":
+
+"Words": [
+	{"Word": R"Xk7q(word)Xk7q", "Gloss": R"Xk7q(gloss)Xk7q"}
+]
+
+Rules for Words:
+- One entry for every word of the translated text, in the same order as they appear
+  in it. Skip punctuation and standalone symbols.
+- Word: the surface form exactly as it appears in the translation — keep inflections,
+  do not lemmatize, do not lowercase.
+- Gloss: the meaning of that word as used in this sentence, written in {{GlossLang}},
+  in as few words as possible (aim for one or two). No part-of-speech tags,
+  no extra explanation.
+- Wrap Word and Gloss in raw strings under the same fresh random delimiter rule
+  as for Translation.
+- If "Translation" is null, "Words" must be null too.
+""";
+	}
 }

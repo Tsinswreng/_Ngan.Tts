@@ -3,6 +3,7 @@ using Tsinswreng.CsTreeTest;
 using Ngan.Tts.Core.Domains.Pipeline;
 using Ngan.Tts.Biz.Domains.Pipeline;
 using Ngan.Tts.Core.Domains.Translate;
+using Ngan.Tts.Core.Domains.Tts;
 using Ngan.Tts.Biz.Domains.Translate;
 
 namespace Ngan.Tts.Test.Domains.Pipeline;
@@ -16,6 +17,15 @@ public partial class TestSentenceFanout{
 	static (SentenceFanout Fanout, Fakes.FakeTranslator Tr, Fakes.FakeTts Tts, AudioPlaylist Playlist, Fakes.FakeAudioPlayer Player) Mk(
 		params str[] Langs
 	){
+		// 語言字串版：全部關逐詞（舊用例的行爲不變）。
+		var Profiles = Langs.Select(L => new LanguageProfile{ Language = L }).ToArray();
+		return MkWordByWord(new Fakes.FakeAudioJoiner(), Profiles);
+	}
+
+	[Doc("Mk 的變體：可以注入假串接器與逐詞設定（逐詞用例用）。")]
+	static (SentenceFanout Fanout, Fakes.FakeTranslator Tr, Fakes.FakeTts Tts, AudioPlaylist Playlist, Fakes.FakeAudioPlayer Player) MkWordByWord(
+		Fakes.FakeAudioJoiner Joiner, params LanguageProfile[] Profiles
+	){
 		var Tr = new Fakes.FakeTranslator();
 		var Tts = new Fakes.FakeTts();
 		var Player = new Fakes.FakeAudioPlayer();
@@ -25,12 +35,19 @@ public partial class TestSentenceFanout{
 			PlayGraceSec = 1,
 		};
 		var Playlist = new AudioPlaylist(Player, OptPipe, NullLogger<AudioPlaylist>.Instance);
-		var Profiles = Langs.Select(L => new LanguageProfile{ Language = L }).ToList();
+		var Speaker = new WordByWordSpeaker(
+			OptPipe
+			,new OptTts{ OutputDir = "." }
+			,Tts
+			,Joiner
+			,NullLogger<WordByWordSpeaker>.Instance
+		);
 		var Fanout = new SentenceFanout(
-			new OptLanguagePipeline{ Languages = Profiles }
+			new OptLanguagePipeline{ Languages = Profiles.ToList() }
 			,OptPipe
 			,Tr
 			,Tts
+			,Speaker
 			,Playlist
 			,NullLogger<SentenceFanout>.Instance
 		);
@@ -44,6 +61,64 @@ public partial class TestSentenceFanout{
 		this.AddTestCase(nameof(GenerateTimeout_AbortsOnlyThatLanguage), GenerateTimeout_AbortsOnlyThatLanguage!);
 		this.AddTestCase(nameof(EmptyProfiles_DropsSentence_NoEnFallback), EmptyProfiles_DropsSentence_NoEnFallback!);
 		this.AddTestCase(nameof(NormalizesLanguageTags), NormalizesLanguageTags!);
+		this.AddTestCase(nameof(WordByWord_ClipsSkipIgnoredWords), WordByWord_ClipsSkipIgnoredWords!);
+		this.AddTestCase(nameof(WordByWord_Disabled_KeepsLegacyPath), WordByWord_Disabled_KeepsLegacyPath!);
+	}
+
+	[Doc("逐詞用例的詞表：sentirai／questa／cantare——questa 在忽略列表裏。")]
+	static IList<Ngan.Tts.Core.Domains.Translate.DtoWordGloss> SampleWords(){
+		return [
+			new(){ Word = "sentirai", Gloss = "you will hear" },
+			new(){ Word = "questa", Gloss = "this" },
+			new(){ Word = "cantare", Gloss = "to sing" },
+		];
+	}
+
+	public partial async Task<nil> WordByWord_ClipsSkipIgnoredWords(obj? O){
+		var T = Assert.IsTrue;
+		var Joiner = new Fakes.FakeAudioJoiner();
+		var Profile = new LanguageProfile{
+			Language = "it",
+			WordByWord = true,
+			GlossLanguage = "en",
+			IgnoreWords = ["questa"],
+		};
+		var (Fanout, Tr, Tts, Playlist, Player) = MkWordByWord(Joiner, Profile);
+		Tr.WordsByLang["it"] = SampleWords();
+
+		await Fanout.RunAsync("你将听到", default);
+		Playlist.Complete();
+		await Playlist.RunAsync(default);
+
+		// 忽略的詞（questa）不產生片段；其餘詞各兩段（單詞 it＋釋義 en），最後整句。
+		T(Joiner.Joins.Count == 1, $"逐詞語言應恰好串接一次，實際 {Joiner.Joins.Count}");
+		var Clips = Joiner.Joins[0];
+		T(Clips.Count == 5, $"應爲 2 詞×2 段＋整句＝5 段，實際 {Clips.Count}");
+		// 合成請求按「單詞→釋義」交錯：it.sentirai, en.you will hear, it.cantare, en.to sing, it.整句。
+		var Texts = Tts.Calls.Select(C => $"{C.Lang}:{C.Text}").ToList();
+		var Expected = new List<str>{
+			"it:sentirai", "en:you will hear", "it:cantare", "en:to sing", "it:it:你将听到",
+		};
+		T(Texts.SequenceEqual(Expected), $"片段順序不符：[{string.Join(" | ", Texts)}]");
+		T(Player.Played.Count == 1, $"逐詞語言仍只播一個檔，實際 {Player.Played.Count}");
+		return NIL;
+	}
+
+	public partial async Task<nil> WordByWord_Disabled_KeepsLegacyPath(obj? O){
+		var T = Assert.IsTrue;
+		var Joiner = new Fakes.FakeAudioJoiner();
+		var Profile = new LanguageProfile{ Language = "it" };
+		var (Fanout, Tr, Tts, Playlist, _) = MkWordByWord(Joiner, Profile);
+		// 即使翻譯器給了詞表，關閉逐詞的語言也不該用（不請求詞表、不串接）。
+		Tr.WordsByLang["it"] = SampleWords();
+
+		await Fanout.RunAsync("你好", default);
+		Playlist.Complete();
+		await Playlist.RunAsync(default);
+
+		T(Joiner.Joins.Count == 0, "關閉逐詞的語言不該串接");
+		T(Tts.Calls.Count == 1 && Tts.Calls[0].Text == "it:你好", "只應合成整句一次");
+		return NIL;
 	}
 
 	public partial async Task<nil> EnqueuesPerLanguage_InConfigOrder(obj? O){

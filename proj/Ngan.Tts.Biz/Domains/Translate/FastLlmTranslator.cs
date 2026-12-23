@@ -5,8 +5,10 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Ngan.Tts.Biz.Domains.Tts;
 using Ngan.Tts.Core.Infra;
 using Ngan.Tts.Core.Infra.Log;
+using Tsinswreng.CsTempus;
 
 [Doc($$"""
 「快」的 LLM 翻譯器：一次請求、非流式、按提示詞規定的 jsonr 回覆。
@@ -17,8 +19,9 @@ using Ngan.Tts.Core.Infra.Log;
 *為何每次請求各自計時*：{{nameof(OptTranslator.TimeoutSec)}} 是逐請求的；
 共用 `HttpClient.Timeout` 會讓某一句超時變成全域故障。
 
-*為何快取在這一層*：同一句話常被重打，快取鍵是「語言 ＋ 提示詞 ＋ 原文」。
-把提示詞算進鍵是刻意的——改了提示詞就該是一次新的翻譯，而不是命中舊譯文。
+*為何快取在這一層*：同一句話常被重打，快取鍵是「語言 ＋ 提示詞雜湊 ＋ 原文」。
+把提示詞算進鍵是刻意的——改了提示詞（含逐詞規則段、釋義語言）就該是一次新的翻譯，
+而不是命中舊譯文。快取帶元數據並落盤（見 {{nameof(TranslationCache)}}）。
 
 *快取的定性（2026-11-16 審查 BUG-3 的修復）*：只有*模型給出的確定結論*才進快取——
 譯文成功，或模型明確回了 null（翻不了）。*我這端的解析失敗*（回應不是合法 jsonr）
@@ -30,21 +33,28 @@ public class FastLlmTranslator(
 	OptTranslator Opt,
 	HttpClient Http,
 	TranslationCache Cache,
+	TimeProvider Clock,
 	ILogger<FastLlmTranslator> Log
 ):ITranslator{
 
 	[Doc($$"""
 	翻譯一句。
-	#Prm[{{nameof(Req)}}][翻譯請求。]
+	#Prm[{{nameof(Req)}}][翻譯請求；{{nameof(ReqTranslate.GlossLanguage)}} 非空時附帶逐詞詞表。]
 	#Rtn[譯文；模型表明翻不了、或回的目標語言不對時 {{nameof(RespTranslate.TranslatedText)}} 為 null。]
 	#Throw[{{nameof(TypedErr)}}][密鑰缺失、HTTP 非成功、回應無內容時。]
 	""")]
 	public async Task<RespTranslate> Translate(ReqTranslate Req, CT Ct){
 		var Source = Req.SourceText;
 		var Lang = LangTag.Ensure(Req.TargetLanguage);
+		// 逐詞釋義語言非空＝這次要詞表：把詞表規則段追加到基本提示詞後面。
+		// 追加發生在雜湊與快取鍵之前——換釋義語言就是換提示詞，快取鍵必須跟着變。
+		var WantWords = !str.IsNullOrWhiteSpace(Req.GlossLanguage);
 		var Prompt = str.IsNullOrWhiteSpace(Req.SystemPrompt)
 			? Opt.DefaultSystemPrompt
 			: Req.SystemPrompt.Trim();
+		if(WantWords){
+			Prompt += LlmPrompts.MkWordRules(LangTag.Ensure(Req.GlossLanguage));
+		}
 
 		if(Source.Length == 0){
 			return new RespTranslate{ SourceText = "", TargetLanguage = Lang, TranslatedText = "" };
@@ -53,35 +63,55 @@ public class FastLlmTranslator(
 			throw KeysErr.Cfg.ApiKeyEmpty.ToErr();
 		}
 
-		var CacheKey = $"{Lang}\n{Prompt}\n{Source}";
+		var PromptHash = TtsCacheFile.HashHex(Prompt);
+		var CacheKey = TranslationCache.MkKey(Lang, PromptHash, Source);
 		if(Cache.TryGet(CacheKey, out var Cached)){
-			if(!str.IsNullOrWhiteSpace(Cached)){
-				Log.LogTranslationCacheText(Lang, Cached);
+			if(!str.IsNullOrWhiteSpace(Cached?.TranslatedText)){
+				Log.LogTranslationCacheText(Lang, Cached.TranslatedText);
 			}
-			return new RespTranslate{ SourceText = Source, TargetLanguage = Lang, TranslatedText = Cached };
+			return new RespTranslate{
+				SourceText = Source,
+				TargetLanguage = Lang,
+				TranslatedText = Cached?.TranslatedText,
+				Words = WantWords ? Cached?.Words : null,
+			};
 		}
 
 		var Content = await RequestContentAsync(Source, Prompt, Ct);
 		var Answer = LlmAnswerReader.ParseAnswer(Content);
-		var (Translated, Definitive) = InterpretAnswer(Lang, Source, Answer, Content);
+		var (Result, Definitive) = InterpretAnswer(Lang, Source, Answer, Content, WantWords);
 
 		// 只有模型的確定結論才進快取；解析失敗／語言不符是「這一次的意外」，不進
 		//（見本類說明——進了就是「一次手滑＝永久跳過」，2026-11-16 審查 BUG-3）。
 		if(Definitive){
-			Cache.Set(CacheKey, Translated);
+			var Now = new UnixMs(Clock.GetUtcNow().UtcTicks / TimeSpan.TicksPerMillisecond);
+			Cache.Set(new TranslationCache.Entry{
+				Key = CacheKey,
+				Lang = Lang,
+				PromptHash = PromptHash,
+				SourceText = Source,
+				TranslatedText = Result?.TranslatedText,
+				Words = Result?.Words,
+				Added = Now,
+				LastUsed = Now,
+				Hits = 0,
+			});
 		}
-		return new RespTranslate{ SourceText = Source, TargetLanguage = Lang, TranslatedText = Translated };
+		return Result ?? new RespTranslate{ SourceText = Source, TargetLanguage = Lang, TranslatedText = null };
 	}
 
 	[Doc($$"""
-	把模型的回覆判成「譯文」或「翻不了」，並留下該留的日誌。
+	把模型的回覆判成「譯文＋詞表」或「翻不了」，並留下該留的日誌。
 	#Prm[{{nameof(Lang)}}][要求的目標語言。]
 	#Prm[{{nameof(Source)}}][原文，僅用於日誌。]
 	#Prm[{{nameof(Answer)}}][解析結果；null 表示格式沒對上。]
 	#Prm[{{nameof(Content)}}][原始正文，僅在失敗時截斷記日誌。]
-	#Rtn[譯文（或 null），與「這是不是模型的確定結論」——確定結論才可進快取。]
+	#Prm[{{nameof(WantWords)}}][本次是否要求了詞表。]
+	#Rtn[回應 DTO（譯文可能為 null），與「這是不是模型的確定結論」——確定結論才可進快取。]
 	""")]
-	(str? Translated, bool Definitive) InterpretAnswer(str Lang, str Source, ResLlm? Answer, str Content){
+	(RespTranslate? Result, bool Definitive) InterpretAnswer(
+		str Lang, str Source, ResLlm? Answer, str Content, bool WantWords
+	){
 		if(Answer is null){
 			Log.LogWarning(
 				"translator response is not valid jsonr. lang={Lang}; source={Source}; response={Response}",
@@ -101,10 +131,41 @@ public class FastLlmTranslator(
 		if(str.IsNullOrWhiteSpace(Translated) || IsNullLiteral(Translated)){
 			Log.LogWarning("translation is null; skip speaking. source={Source}; lang={Lang}", Source, Lang);
 			// 模型明確回了 null：這是它的結論，可以快取（下次同句不再重問）。
-			return (null, true);
+			return (new RespTranslate{ SourceText = Source, TargetLanguage = Lang, TranslatedText = null }, true);
 		}
 		Log.LogTranslationText(Lang, Translated);
-		return (Translated, true);
+		return (
+			new RespTranslate{
+				SourceText = Source,
+				TargetLanguage = Lang,
+				TranslatedText = Translated,
+				// 詞表洗過才外流：缺 Word 或 Gloss 的條目對朗讀沒用，留在這裏統一處理。
+				Words = WantWords ? SanitizeWords(Answer.Words) : null,
+			},
+			true
+		);
+	}
+
+	[Doc($$"""
+	洗詞表：去空白、丟掉缺 Word 或 Gloss 的條目；洗完為空就回 null（＝沒有詞表，只唸整句）。
+	""")]
+	static IList<DtoWordGloss>? SanitizeWords(IList<DtoWordGloss>? Words){
+		if(Words is null){
+			return null;
+		}
+		List<DtoWordGloss>? Result = null;
+		foreach(var W in Words){
+			if(W is null){
+				continue;
+			}
+			var Word = (W.Word ?? "").Trim();
+			var Gloss = (W.Gloss ?? "").Trim();
+			if(Word.Length == 0 || Gloss.Length == 0){
+				continue;
+			}
+			(Result ??= []).Add(new DtoWordGloss{ Word = Word, Gloss = Gloss });
+		}
+		return Result;
 	}
 
 	[Doc($$"""

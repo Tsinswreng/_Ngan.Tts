@@ -5,6 +5,7 @@ using Ngan.Tts.Biz.Domains.Pipeline;
 using Ngan.Tts.Core.Domains.Seg;
 using Ngan.Tts.Biz.Domains.Seg;
 using Ngan.Tts.Core.Domains.Translate;
+using Ngan.Tts.Core.Domains.Tts;
 using Ngan.Tts.Biz.Domains.Translate;
 
 namespace Ngan.Tts.Test.Domains.Pipeline;
@@ -33,18 +34,28 @@ public partial class TestTtsPipeline{
 			PlayGraceSec = 1,
 		};
 		var Playlist = new AudioPlaylist(Player, OptPipe, NullLogger<AudioPlaylist>.Instance);
+		var Speaker = new WordByWordSpeaker(
+			OptPipe
+			,new OptTts{ OutputDir = "." }
+			,Tts
+			,new Fakes.FakeAudioJoiner()
+			,NullLogger<WordByWordSpeaker>.Instance
+		);
 		var Profiles = Langs.Select(L => new LanguageProfile{ Language = L }).ToList();
 		var Fanout = new SentenceFanout(
 			new OptLanguagePipeline{ Languages = Profiles }
 			,OptPipe
 			,Tr
 			,Tts
+			,Speaker
 			,Playlist
 			,NullLogger<SentenceFanout>.Instance
 		);
 		var Hotkey = new Fakes.FakeCancelHotkey();
 		var Svc = new TtsPipeline(
-			Listener, Buffer, Fanout, Playlist, Hotkey, NullLogger<TtsPipeline>.Instance
+			Listener, Buffer, Fanout, Playlist, Hotkey
+			,Array.Empty<Ngan.Tts.Biz.Infra.Cache.IFlushableCache>()
+			,NullLogger<TtsPipeline>.Instance
 		);
 		return (Svc, Listener, Time, Player, Tr);
 	}

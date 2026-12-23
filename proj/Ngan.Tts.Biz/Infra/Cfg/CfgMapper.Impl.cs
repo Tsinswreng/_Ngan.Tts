@@ -110,6 +110,9 @@ public static partial class CfgMapper{
 				Language = Lang,
 				SystemPrompt = ReadStr(Dict, nameof(LanguageProfile.SystemPrompt)) ?? "",
 				TtsEngines = ReadStrList(Dict, nameof(LanguageProfile.TtsEngines)),
+				WordByWord = ReadBool(Dict, nameof(LanguageProfile.WordByWord)),
+				GlossLanguage = LangTag.Normalize(ReadStr(Dict, nameof(LanguageProfile.GlossLanguage))),
+				IgnoreWords = ReadStrList(Dict, nameof(LanguageProfile.IgnoreWords)),
 			});
 		}
 
@@ -122,6 +125,23 @@ public static partial class CfgMapper{
 			return null;
 		}
 		return Value as str ?? ICfgReaderExtn.MkInvariantStr(Value);
+	}
+
+	[Doc($$"""
+	從字典裡讀一個布林成員；不存在或無法理解回 false。
+	*爲何容忍非布林值*：值模型給的是 `obj?`（可能是字串 `"true"`）；
+	逐詞開關寫錯了不該讓整個語言條目失效，回 false（關）是最安全的解讀。
+	""")]
+	private static bool ReadBool(IDictionary<str, obj?> Dict, str Key){
+		if(!Dict.TryGetValue(Key, out var Value) || Value is null){
+			return false;
+		}
+		return Value switch{
+			bool B => B,
+			str S when str.Equals(S, "true", StringComparison.OrdinalIgnoreCase) => true,
+			str S when str.Equals(S, "false", StringComparison.OrdinalIgnoreCase) => false,
+			_ => false,
+		};
 	}
 
 	private static partial IList<str> ReadStrList(IDictionary<str, obj?> Dict, str Key){

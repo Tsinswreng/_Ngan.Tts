@@ -59,6 +59,8 @@ public static class DiWindows {
 		z.AddSingleton<IAudioPlayer, AudioPlayer>();
 		z.AddSingleton<ITtsEngine, SystemSpeechTts>();
 		z.AddSingleton<IGlobalCancelHotkey, GlobalEscHook>();
+		// 音頻串接器（逐詞模式的「多段拼一檔」）：純本機操作，屬本宿主。
+		z.AddSingleton<IAudioJoiner, AudioFileJoiner>();
 
 		return z;
 	}

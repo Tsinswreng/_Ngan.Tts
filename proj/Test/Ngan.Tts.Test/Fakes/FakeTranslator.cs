@@ -35,7 +35,10 @@ public class FakeTranslator : ITranslator{
 	""")]
 	public IDictionary<str, CancellationTokenSource> InternalCancelByLang{get;} = new Dictionary<str, CancellationTokenSource>();
 
-	[Doc("翻譯：把結果寫成 `<語言>:<原文>`。")]
+	[Doc("按語言給逐詞詞表；沒設的語言回 null（＝沒詞表，只唸整句）。")]
+	public IDictionary<str, IList<DtoWordGloss>> WordsByLang{get;} = new Dictionary<str, IList<DtoWordGloss>>();
+
+	[Doc("翻譯：把結果寫成 `<語言>:<原文>`；帶詞表配置時附上詞表。")]
 	public async Task<RespTranslate> Translate(ReqTranslate Req, CT Ct){
 		RequestedLangs.Add(Req.TargetLanguage);
 		if(FailByLang.TryGetValue(Req.TargetLanguage, out var Ex)){
@@ -58,6 +61,7 @@ public class FakeTranslator : ITranslator{
 			SourceText = Req.SourceText,
 			TargetLanguage = Req.TargetLanguage,
 			TranslatedText = Translated,
+			Words = WordsByLang.TryGetValue(Req.TargetLanguage, out var W) ? W : null,
 		};
 	}
 }

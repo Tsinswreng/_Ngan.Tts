@@ -49,4 +49,13 @@ public partial class TestSentenceFanout{
 
 	[Doc("語言代碼 `JP` 被歸一化成 `ja` 後才交給翻譯與合成。")]
 	public partial Task<nil> NormalizesLanguageTags(obj? O);
+
+	[Doc($$"""
+	逐詞模式（2026-12-23）：忽略列表命中的詞不產生片段；
+	其餘詞「單詞(目標語) → 釋義(釋義語)」交錯，最後整句，串接成恰好一個檔。
+	""")]
+	public partial Task<nil> WordByWord_ClipsSkipIgnoredWords(obj? O);
+
+	[Doc("逐詞關閉的語言即使翻譯器給了詞表也不用：只合成整句、不串接（行爲與舊版一致）。")]
+	public partial Task<nil> WordByWord_Disabled_KeepsLegacyPath(obj? O);
 }

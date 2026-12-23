@@ -4,12 +4,14 @@ using System.Net;
 using System.Net.Http;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using Ngan.Tts.Biz.Domains.Pipeline;
 using Ngan.Tts.Biz.Domains.Seg;
 using Ngan.Tts.Biz.Domains.Translate;
 using Ngan.Tts.Biz.Domains.Tts;
 using Ngan.Tts.Biz.Domains.Typing;
+using Ngan.Tts.Biz.Infra.Cache;
 using Ngan.Tts.Biz.Infra.Cfg;
 using Ngan.Tts.Core;
 using Ngan.Tts.Core.Domains.Pipeline;
@@ -110,22 +112,34 @@ public static class DiBiz {
 		//    否則某一句超時會變成全域故障。
 		z.AddSingleton(_ => MkHttpClient());
 
-		// 4: 譯文快取的容量取自配置，故用工廠而不是型別註冊。
-		z.AddSingleton(sp => new TranslationCache(sp.GetRequiredService<OptTranslator>().CacheCapacity));
+		// 4: 譯文快取：容量取自配置；落盤檔與時鐘在這裏接上（元數據見 TranslationCache）。
+		z.AddSingleton(sp => new TranslationCache(
+			sp.GetRequiredService<OptTranslator>().CacheCapacity
+			,AppPaths.CombineData("translate-cache.json")
+			,sp.GetRequiredService<TimeProvider>()
+			,sp.GetRequiredService<ILogger<TranslationCache>>()
+		));
 
-		// 5: 輸入側（Lua 插件 → 檔案 → 事件）。
+		// 5: 音頻快取索引（tts-output/index.json）；同樣是落盤快取，收尾由主流水線統一 Flush。
+		z.AddSingleton<AudioCacheIndex>();
+		z.AddSingleton<IAudioCacheIndex>(sp => sp.GetRequiredService<AudioCacheIndex>());
+		z.AddSingleton<IFlushableCache>(sp => sp.GetRequiredService<AudioCacheIndex>());
+
+		// 6: 輸入側（Lua 插件 → 檔案 → 事件）。
 		z.AddSingleton<ITypingListener, FileTypingListener>();
 
-		// 6: 翻譯與合成。引擎以 ITtsEngine 註冊，FallbackTts 收 IEnumerable<ITtsEngine>：
+		// 7: 翻譯與合成。引擎以 ITtsEngine 註冊，FallbackTts 收 IEnumerable<ITtsEngine>：
 		//    新增引擎只要多一行 AddSingleton<ITtsEngine, 新引擎>()，不必改 FallbackTts。
 		//    離線引擎（SAPI）需要 System.Speech，屬於 Windows，由宿主那一側註冊。
 		z.AddSingleton<ITranslator, FastLlmTranslator>();
 		z.AddSingleton<ITtsEngine, GttsViaHttpTts>();
 		z.AddSingleton<ITts, FallbackTts>();
 
-		// 7: 編排。播放器與熱鍵是宿主提供的實現，本層只排隊與分派。
+		// 8: 編排。播放器、熱鍵與音頻串接器是宿主提供的實現，本層只排隊與分派；
+		//    串接器（IAudioJoiner）由宿主註冊（Windows 的 AudioFileJoiner），測試給假的。
 		z.AddSingleton<IAudioPlaylist, AudioPlaylist>();
 		z.AddSingleton<ISentenceBuffer, SentenceBuffer>();
+		z.AddSingleton<IWordByWordSpeaker, WordByWordSpeaker>();
 		z.AddSingleton<ISentenceFanout, SentenceFanout>();
 		z.AddSingleton<ISvcTts, TtsPipeline>();
 

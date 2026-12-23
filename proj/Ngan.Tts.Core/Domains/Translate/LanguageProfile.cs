@@ -1,5 +1,7 @@
 namespace Ngan.Tts.Core.Domains.Translate;
 
+using Ngan.Tts.Core.Infra;
+
 [Doc($$"""
 語言流水線裡的一個語言：要翻成哪種語言、用什麼提示詞、用哪些 TTS 引擎。
 
@@ -23,6 +25,38 @@ public class LanguageProfile{
 	空清單＝用全局的 `OptTts.Engines`。
 	""")]
 	public IList<str> TtsEngines{get;set;} = new List<str>();
+
+	[Doc($$"""
+	逐詞模式開關（2026-12-23 需求）：給初學的語言用。
+
+	開啟後這個語言不再只唸整句譯文，而是先把譯文**逐個單詞**朗讀——
+	單詞用本語言語音、緊跟其釋義用 {{nameof(GlossLanguage)}} 的語音——
+	最後再唸一遍完整譯文。已熟悉的語言（關閉此項）行為完全不變。
+
+	*單詞按句中表面形式唸*：不還原原形（sentirai 就唸 sentirai，不唸 sentire），
+	這是需求本身的要求——聽感訓練針對的就是變位形式。
+	""")]
+	public bool WordByWord{get;set;} = false;
+
+	[Doc($$"""
+	逐詞釋義用的語言代碼（如 `en`、`zh`）。空串＝`en`（經 {{nameof(LangTag.Ensure)}} 保底）。
+
+	*為何可配而不寫死*：使用者已掌握的語言就是現成的釋義語言
+	（會英語就用英語解釋羅曼語，比繞道中文更近）。
+	釋義的朗讀也用這個語言的語音去合成。
+	""")]
+	public str GlossLanguage{get;set;} = "";
+
+	[Doc($$"""
+	逐詞模式要跳過的單詞（最常用的、自己已掌握的詞）。
+
+	*匹配就是字面匹配*：與詞表裡的 {{nameof(DtoWordGloss.Word)}} 按原文比較
+	（忽略大小寫），命中即跳過——不做原形還原、不做變位展開、不用正則
+	（2026-12-23 用戶明令「提都沒提的別亂加」）。
+	*過濾在本地做而不是寫進提示詞*：忽略列表一變就換提示詞的話，
+	整個譯文快取會跟著失效——為省幾個詞的輸出賠上全部快取，不值得。
+	""")]
+	public IList<str> IgnoreWords{get;set;} = new List<str>();
 }
 
 [Doc($$"""

@@ -37,4 +37,10 @@ public partial class TestFastLlmTranslator{
 
 	[Doc("成功譯文進快取：第二次同句直接命中，不再發請求。")]
 	public partial Task<nil> Success_IsCached(obj? O);
+
+	[Doc("譯文快取落盤：第二個實例（模擬重啓）從檔案讀回，不再發請求（2026-12-23）。")]
+	public partial Task<nil> Cache_PersistsAcrossInstances(obj? O);
+
+	[Doc("逐詞請求（GlossLanguage 非空）：詞表隨譯文一起返回，無效條目被洗掉。")]
+	public partial Task<nil> Words_TravelWithTranslation(obj? O);
 }

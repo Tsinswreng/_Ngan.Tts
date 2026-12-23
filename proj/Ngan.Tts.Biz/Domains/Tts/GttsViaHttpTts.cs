@@ -21,6 +21,7 @@ gTTS 引擎：走 Google 翻譯的 TTS 端點拿 mp3。
 public class GttsViaHttpTts(
 	OptTts Opt,
 	HttpClient Http,
+	IAudioCacheIndex CacheIndex,
 	ILogger<GttsViaHttpTts> Log
 ):ITtsEngine{
 
@@ -58,10 +59,13 @@ public class GttsViaHttpTts(
 		// 命名規則（含語言段）見 TtsCacheFile——兩個引擎必須共用同一份。
 		var FilePath = TtsCacheFile.MkPath(Opt.OutputDir, "gtts", Lang, Text, ".mp3");
 		if(File.Exists(FilePath)){
+			// 向索引報一聲命中（缺條目會自癒補建）。
+			CacheIndex.OnHit(EngineName, Lang, Text, FilePath);
 			return FilePath;
 		}
 
 		await DownloadAsync(Text, Lang, FilePath, Ct);
+		CacheIndex.OnGenerate(EngineName, Lang, Text, FilePath);
 		Log.LogDebug("gtts audio generated. file={File}", FilePath);
 		return FilePath;
 	}

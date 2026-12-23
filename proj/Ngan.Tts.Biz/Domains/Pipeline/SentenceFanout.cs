@@ -64,6 +64,9 @@ public class SentenceFanout : ISentenceFanout{
 	[Doc("合成服務。")]
 	readonly ITts Tts;
 
+	[Doc("逐詞模式的朗讀編排（2026-12-23 需求）；逐詞語言的「翻譯→合成」鏈交給它收尾。")]
+	readonly IWordByWordSpeaker WordByWord;
+
 	[Doc("播放隊列；本類只往裡放，不負責播。")]
 	readonly IAudioPlaylist Playlist;
 
@@ -76,6 +79,7 @@ public class SentenceFanout : ISentenceFanout{
 	#Prm[{{nameof(Opt)}}][編排層超時設定。]
 	#Prm[{{nameof(Translator)}}][翻譯器。]
 	#Prm[{{nameof(Tts)}}][合成服務。]
+	#Prm[{{nameof(WordByWord)}}][逐詞模式編排。]
 	#Prm[{{nameof(Playlist)}}][播放隊列。]
 	#Prm[{{nameof(Log)}}][日誌。]
 	""")]
@@ -84,6 +88,7 @@ public class SentenceFanout : ISentenceFanout{
 		,OptPipeline Opt
 		,ITranslator Translator
 		,ITts Tts
+		,IWordByWordSpeaker WordByWord
 		,IAudioPlaylist Playlist
 		,ILogger<SentenceFanout> Log
 	){
@@ -91,6 +96,7 @@ public class SentenceFanout : ISentenceFanout{
 		this.Opt = Opt;
 		this.Translator = Translator;
 		this.Tts = Tts;
+		this.WordByWord = WordByWord;
 		this.Playlist = Playlist;
 		this.Log = Log;
 	}
@@ -117,6 +123,7 @@ public class SentenceFanout : ISentenceFanout{
 			var Lang = Profile.Language;
 			Playlist.Add(new AudioJob{
 				Language = Lang,
+				WordByWord = Profile.WordByWord,
 				GenTask = ProcessLangAsync(Sentence, Profile, Ct),
 			});
 		}
@@ -124,17 +131,27 @@ public class SentenceFanout : ISentenceFanout{
 	}
 
 	[Doc($$"""
-	一個語言的完整任務鏈：翻譯 → 合成。任何一步失敗都回 null（只影響這一格）。
+	一個語言的完整任務鏈：翻譯 →（逐詞時）逐詞朗讀 → 合成。任何一步失敗都回 null（只影響這一格）。
+
+	*逐詞分流（2026-12-23 需求）*：{{nameof(LanguageProfile.WordByWord)}} 開啟的語言，
+	翻譯時附帶要詞表（{{nameof(ReqTranslate.GlossLanguage)}}），拿到譯文後交給
+	{{nameof(IWordByWordSpeaker)}}（逐詞 → 整句，串接成一個檔）；
+	關閉的語言走原路（整句直接合成），行爲與舊版完全一致。
+
 	*超時的分工*：翻譯的超時屬於「這一次請求」，在翻譯器內部
 	（`FastLlmTranslator` 按配置的 `Translator.TimeoutSec` 各自計時）；
-	合成的超時屬於「這一段音頻」，由本類按 `Pipeline.GenerateTimeoutSec` 包住。
+	合成的超時屬於「這一段音頻」，由本類與逐詞編排按 `Pipeline.GenerateTimeoutSec` 包住。
 	每一層管好自己的上限，不疊加一個寫死的總上限——
 	疊加只會讓三層超時互相打架（舊版正是這樣）。
 	""")]
 	async Task<str?> ProcessLangAsync(str Sentence, LanguageProfile Profile, CT Ct){
-		var Text = await TranslateSafeAsync(Sentence, Profile, Ct);
+		var Resp = await TranslateSafeAsync(Sentence, Profile, Ct);
+		var Text = Resp?.TranslatedText;
 		if(str.IsNullOrWhiteSpace(Text)){
 			return null;
+		}
+		if(Profile.WordByWord){
+			return await WordByWord.SpeakAsync(Text, Profile, Resp?.Words, Ct);
 		}
 		return await GenerateSafeAsync(new ReqGenEtPlay{
 			Text = Text,
@@ -162,6 +179,9 @@ public class SentenceFanout : ISentenceFanout{
 				Language = Lang,
 				SystemPrompt = P.SystemPrompt ?? "",
 				TtsEngines = P.TtsEngines ?? [],
+				WordByWord = P.WordByWord,
+				GlossLanguage = P.GlossLanguage ?? "",
+				IgnoreWords = P.IgnoreWords ?? [],
 			});
 		}
 		return Result;
@@ -169,6 +189,7 @@ public class SentenceFanout : ISentenceFanout{
 
 	[Doc($$"""
 	翻一個語言；失敗回 null（只影響這一個語言）。
+	逐詞語言的請求帶上 {{nameof(ReqTranslate.GlossLanguage)}}——詞表與譯文在同一次 LLM 調用裡返回。
 
 	*取消的三段過濾是本方法的核心（2026-11-16 審查 BUG-1 的修復點）*：
 	`OperationCanceledException` 有兩種來源——全局關停（{{nameof(Ct)}} 已取消）與
@@ -179,16 +200,16 @@ public class SentenceFanout : ISentenceFanout{
 	現在：非全局的取消與其他異常一樣，記警告、回 null，這個語言跳過、其他語言照常。
 	#Prm[{{nameof(Sentence)}}][原文。]
 	#Prm[{{nameof(Profile)}}][目標語言條目。]
-	#Rtn[譯文；翻不了或出錯時 null。]
+	#Rtn[翻譯回應（含詞表）；翻不了或出錯時 null。]
 	""")]
-	async Task<str?> TranslateSafeAsync(str Sentence, LanguageProfile Profile, CT Ct){
+	async Task<RespTranslate?> TranslateSafeAsync(str Sentence, LanguageProfile Profile, CT Ct){
 		try{
-			var Resp = await Translator.Translate(new ReqTranslate{
+			return await Translator.Translate(new ReqTranslate{
 				SourceText = Sentence,
 				TargetLanguage = Profile.Language,
 				SystemPrompt = Profile.SystemPrompt,
+				GlossLanguage = Profile.WordByWord ? LangTag.Ensure(Profile.GlossLanguage) : "",
 			}, Ct);
-			return Resp.TranslatedText;
 		}
 		catch(OperationCanceledException) when(!Ct.IsCancellationRequested){
 			// 單次請求超時／取消（不是全局關停）：只放棄這個語言。

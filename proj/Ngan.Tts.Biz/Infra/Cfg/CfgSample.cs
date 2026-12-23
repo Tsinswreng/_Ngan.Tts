@@ -123,15 +123,32 @@ public static class CfgSample{
 	造一個語言條目。
 	*為何用 `R"PROMPT(…)PROMPT"` 而不是自動挑詞*：樣例是給人看的，定界詞固定才好讀；
 	提示詞裡不可能出現 `)PROMPT"`，故不會碰撞。
+	逐詞三鍵（{{nameof(LanguageProfile.WordByWord)}}／{{nameof(LanguageProfile.GlossLanguage)}}／
+	{{nameof(LanguageProfile.IgnoreWords)}}）只有義大利語條目帶上（示範「初學語言」的用法），
+	其餘條目省略——省略即默認關閉，與舊配置兼容。
 	#Prm[{{nameof(Profile)}}][語言條目。]
 	""")]
 	static str MkLangBlock(LanguageProfile Profile){
+		// 逐詞三鍵只有義大利語條目帶上（示範「初學語言」的用法）；
+		// 其餘條目省略——省略即默認關閉，與舊配置兼容。
+		str Extra = "";
+		if(Profile.Language == "it"){
+			Extra = $$"""
+				,
+				// 逐詞模式（初學的語言開）：先把譯文逐詞「單詞(義語) → 釋義(英語)」朗讀，最後唸整句
+				"WordByWord": true,
+				// 釋義用的語言（自己已掌握的語言最順手）
+				"GlossLanguage": "en",
+				// 這些詞已經認識，逐詞時跳過（字面匹配，忽略大小寫）
+				"IgnoreWords": ["e", "che", "non", "questa"]
+			""";
+		}
 		return $$"""
 			{
 				"Language": "{{Profile.Language}}",
 				"SystemPrompt": R"PROMPT({{Profile.SystemPrompt}})PROMPT",
 				// 空清單＝用上面的全域引擎順序
-				"TtsEngines": []
+				"TtsEngines": []{{Extra}}
 			}
 """;
 	}

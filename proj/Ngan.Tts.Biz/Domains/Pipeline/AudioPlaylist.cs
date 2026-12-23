@@ -22,6 +22,9 @@ public record AudioJob{
 	[Doc("語言代碼；僅用於日誌與超時訊息。")]
 	public str Language{get;set;} = "";
 
+	[Doc("這一格是否逐詞模式（2026-12-23 需求）；僅用於日誌，不改變播放行為。")]
+	public bool WordByWord{get;set;} = false;
+
 	[Doc("任務鏈的結果：音頻檔路徑，或 null 表示這個語言翻譯／合成失敗。")]
 	public Task<str?> GenTask{get;set;} = null!;
 }
