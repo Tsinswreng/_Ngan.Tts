@@ -155,7 +155,9 @@ public class SentenceFanout : ISentenceFanout{
 		}
 		return await GenerateSafeAsync(new ReqGenEtPlay{
 			Text = Text,
-			Language = Profile.Language,
+			// 語音口音走 TtsLang（空則退回 Language，見 LanguageProfile.ResolveTtsLang）；
+			// 翻譯目標始終是 Language，兩者分離。
+			Language = Profile.ResolveTtsLang(),
 			PreferredEngines = Profile.TtsEngines,
 		}, Ct);
 	}
@@ -179,6 +181,7 @@ public class SentenceFanout : ISentenceFanout{
 				Language = Lang,
 				SystemPrompt = P.SystemPrompt ?? "",
 				TtsEngines = P.TtsEngines ?? [],
+				TtsLang = P.TtsLang ?? "",
 				WordByWord = P.WordByWord,
 				GlossLanguage = P.GlossLanguage ?? "",
 				IgnoreWords = P.IgnoreWords ?? [],

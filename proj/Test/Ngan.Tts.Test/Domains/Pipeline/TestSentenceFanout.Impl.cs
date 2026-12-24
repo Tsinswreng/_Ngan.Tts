@@ -63,6 +63,8 @@ public partial class TestSentenceFanout{
 		this.AddTestCase(nameof(NormalizesLanguageTags), NormalizesLanguageTags!);
 		this.AddTestCase(nameof(WordByWord_ClipsSkipIgnoredWords), WordByWord_ClipsSkipIgnoredWords!);
 		this.AddTestCase(nameof(WordByWord_Disabled_KeepsLegacyPath), WordByWord_Disabled_KeepsLegacyPath!);
+		this.AddTestCase(nameof(TtsLang_OverridesSpeechLang), TtsLang_OverridesSpeechLang!);
+		this.AddTestCase(nameof(TtsLang_Empty_FallsBackToLanguage), TtsLang_Empty_FallsBackToLanguage!);
 	}
 
 	[Doc("逐詞用例的詞表：sentirai／questa／cantare——questa 在忽略列表裏。")]
@@ -118,6 +120,55 @@ public partial class TestSentenceFanout{
 
 		T(Joiner.Joins.Count == 0, "關閉逐詞的語言不該串接");
 		T(Tts.Calls.Count == 1 && Tts.Calls[0].Text == "it:你好", "只應合成整句一次");
+		return NIL;
+	}
+
+	public partial async Task<nil> TtsLang_OverridesSpeechLang(obj? O){
+		var T = Assert.IsTrue;
+		// TtsLang=es-ES：逐詞的單詞段與整句段都應用 es-ES 的語音；釋義段仍是釋義語言自己的。
+		var Joiner = new Fakes.FakeAudioJoiner();
+		var Profile = new LanguageProfile{
+			Language = "es",
+			TtsLang = "es-ES",
+			WordByWord = true,
+			GlossLanguage = "zh",
+		};
+		var (Fanout, Tr, Tts, Playlist, _) = MkWordByWord(Joiner, Profile);
+		Tr.WordsByLang["es"] = [
+			new(){ Word = "cero", Gloss = "零" },
+		];
+
+		await Fanout.RunAsync("零", default);
+		Playlist.Complete();
+		await Playlist.RunAsync(default);
+
+		var Langs = Tts.Calls.Select(C => C.Lang).ToList();
+		// 單詞(es-ES) → 釋義(zh) → 整句(es-ES)；任何一段都不得是裸 "es"。
+		//（LangTag.Normalize 會轉小寫，es-ES → es-es；gTTS 的 tl 大小寫不敏感，行爲等價。）
+		T(Langs.Count == 3, $"應有三段（單詞/釋義/整句），實際 {Langs.Count}");
+		T(Langs[0] == "es-es" && Langs[1] == "zh" && Langs[2] == "es-es",
+			$"口音分流不符：[{string.Join(",", Langs)}]");
+		T(!Langs.Contains("es"), "配置了 TtsLang 就不該再出現裸 Language 的合成請求");
+		return NIL;
+	}
+
+	public partial async Task<nil> TtsLang_Empty_FallsBackToLanguage(obj? O){
+		var T = Assert.IsTrue;
+		// TtsLang 留空：行爲與舊版完全一致（語音代碼就是 Language）。
+		var Joiner = new Fakes.FakeAudioJoiner();
+		var Profile = new LanguageProfile{ Language = "es", WordByWord = true, GlossLanguage = "zh" };
+		var (Fanout, Tr, Tts, Playlist, _) = MkWordByWord(Joiner, Profile);
+		Tr.WordsByLang["es"] = [
+			new(){ Word = "cero", Gloss = "零" },
+		];
+
+		await Fanout.RunAsync("零", default);
+		Playlist.Complete();
+		await Playlist.RunAsync(default);
+
+		var Langs = Tts.Calls.Select(C => C.Lang).ToList();
+		T(Langs.Count == 3 && Langs[0] == "es" && Langs[1] == "zh" && Langs[2] == "es",
+			$"空 TtsLang 應退回 Language，實際 [{string.Join(",", Langs)}]");
 		return NIL;
 	}
 

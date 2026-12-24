@@ -33,11 +33,13 @@ public static class VerifyAppJsonCore{
 		}
 
 		var Last = Langs[Langs.GetArrayLength() - 1];
+		var TtsLang = Last.TryGetProperty("TtsLang", out var TL) ? TL.GetString() : null;
 		var Ok = Langs.GetArrayLength() == 3
 			&& Last.GetProperty("Language").GetString() == "es"
 			&& Last.GetProperty("WordByWord").GetBoolean()
-			&& Last.GetProperty("GlossLanguage").GetString() == "zh";
-		Console.WriteLine(Ok ? "PASS：es 條目逐詞三鍵正確" : "FAIL：es 條目形狀不對");
+			&& Last.GetProperty("GlossLanguage").GetString() == "zh"
+			&& (TtsLang?.Equals("es-ES", StringComparison.OrdinalIgnoreCase) ?? false);
+		Console.WriteLine(Ok ? "PASS：es 條目逐詞三鍵＋TtsLang=es-ES 正確" : "FAIL：es 條目形狀不對");
 		return Ok ? 0 : 1;
 	}
 }

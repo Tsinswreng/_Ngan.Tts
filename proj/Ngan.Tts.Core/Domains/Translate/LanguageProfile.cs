@@ -27,6 +27,31 @@ public class LanguageProfile{
 	public IList<str> TtsEngines{get;set;} = new List<str>();
 
 	[Doc($$"""
+	朗讀本語言譯文時用的語音地區變體（BCP-47 完整標籤，如 `es-ES`、`pt-BR`、`en-GB`）。
+	空串＝直接用 {{nameof(Language)}}（無地區偏好）。
+
+	*爲何翻譯與語音要分開配*：目標語言決定譯文內容（es 就是西語），
+	語音變體只決定口音（es-ES 卡斯蒂利亞、es 拉美）。gTTS 端點對兩者各有一個聲音，
+	且實測 `tl=es` 與 `tl=es-419` 逐字節相同（都是拉美音）、`tl=es-ES` 纔是西班牙音
+	（2026-12-24 用 cero 一詞實測＋聽感裁決）。把變體塞進 {{nameof(Language)}}
+	會連帶改變翻譯提示詞與譯文快取鍵——口音不該有這些副作用。
+	*只影響朗讀路徑*：譯文逐詞的單詞段也用這個語音（同一語言當然同一口音）；
+	釋義段用 {{nameof(GlossLanguage)}} 自己的。
+	""")]
+	public str TtsLang{get;set;} = "";
+
+	[Doc($$"""
+	解析本條目實際用的 TTS 語音代碼：{{nameof(TtsLang)}} 非空用之（歸一化），
+	空則退回 {{nameof(Language)}}。
+	*爲何收斂在這裏*：「空則退回」的判斷若散在各調用點，將來規則一變（例如支持
+	多候選）就要逐處改；條目自己是這個規則的唯一出處。譯文逐詞的單詞段、整句段
+	都經過這裏，釋義段不經過（它用 {{nameof(GlossLanguage)}}）。
+	""")]
+	public str ResolveTtsLang(){
+		return str.IsNullOrWhiteSpace(TtsLang) ? Language : LangTag.Normalize(TtsLang);
+	}
+
+	[Doc($$"""
 	逐詞模式開關（2026-12-23 需求）：給初學的語言用。
 
 	開啟後這個語言不再只唸整句譯文，而是先把譯文**逐個單詞**朗讀——

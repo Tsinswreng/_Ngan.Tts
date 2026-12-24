@@ -110,6 +110,7 @@ public static partial class CfgMapper{
 				Language = Lang,
 				SystemPrompt = ReadStr(Dict, nameof(LanguageProfile.SystemPrompt)) ?? "",
 				TtsEngines = ReadStrList(Dict, nameof(LanguageProfile.TtsEngines)),
+				TtsLang = LangTag.Normalize(ReadStr(Dict, nameof(LanguageProfile.TtsLang))),
 				WordByWord = ReadBool(Dict, nameof(LanguageProfile.WordByWord)),
 				GlossLanguage = LangTag.Normalize(ReadStr(Dict, nameof(LanguageProfile.GlossLanguage))),
 				IgnoreWords = ReadStrList(Dict, nameof(LanguageProfile.IgnoreWords)),

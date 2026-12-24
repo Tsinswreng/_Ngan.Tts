@@ -39,6 +39,8 @@ public class WordByWordSpeaker(
 	public async Task<str?> SpeakAsync(str TranslatedText, LanguageProfile Profile, IList<DtoWordGloss>? Words, CT Ct){
 		var Ignore = BuildIgnoreSet(Profile.IgnoreWords);
 		var GlossLang = LangTag.Ensure(Profile.GlossLanguage);
+		// 單詞段與整句段同一口音（都是譯文語言的語音）：TtsLang 空則退回 Language。
+		var SpeechLang = Profile.ResolveTtsLang();
 
 		// 片段生成：詞表的每一項兩段（單詞＋釋義），最後補整句。
 		// 單段失敗只跳過那一段；全被忽略／沒有詞表時 Clips 只剩整句，等同普通模式。
@@ -54,13 +56,13 @@ public class WordByWordSpeaker(
 				if(Ignore.Contains(Word)){
 					continue;
 				}
-				await AppendClipAsync(Clips, Word, Profile.Language, Profile.TtsEngines, Ct);
+				await AppendClipAsync(Clips, Word, SpeechLang, Profile.TtsEngines, Ct);
 				await AppendClipAsync(Clips, Gloss, GlossLang, Profile.TtsEngines, Ct);
 			}
 		}
 		var Final = await GenerateSafeAsync(new ReqGenEtPlay{
 			Text = TranslatedText,
-			Language = Profile.Language,
+			Language = SpeechLang,
 			PreferredEngines = Profile.TtsEngines,
 		}, Ct);
 		if(Final is null){
@@ -73,7 +75,7 @@ public class WordByWordSpeaker(
 		}
 
 		Clips.Add(Final);
-		var Joined = await Joiner.TryJoinAsync(Clips, MkJoinedPath(Profile.Language, Clips), Ct);
+		var Joined = await Joiner.TryJoinAsync(Clips, MkJoinedPath(SpeechLang, Clips), Ct);
 		if(Joined is null){
 			// 串接失敗（格式混雜等）：退回只唸整句，好過整個語言啞掉。
 			Log.LogWarning("word-by-word join failed; falling back to whole sentence only. lang={Lang}", Profile.Language);

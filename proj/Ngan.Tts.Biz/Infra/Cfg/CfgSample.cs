@@ -131,6 +131,7 @@ public static class CfgSample{
 	static str MkLangBlock(LanguageProfile Profile){
 		// 逐詞三鍵只有義大利語條目帶上（示範「初學語言」的用法）；
 		// 其餘條目省略——省略即默認關閉，與舊配置兼容。
+		// TtsLang（口音變體，如 es-ES／pt-BR）是通用鍵，任何語言可用；此處不示範，避免噪音。
 		str Extra = "";
 		if(Profile.Language == "it"){
 			Extra = $$"""

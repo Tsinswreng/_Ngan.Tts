@@ -58,4 +58,14 @@ public partial class TestSentenceFanout{
 
 	[Doc("逐詞關閉的語言即使翻譯器給了詞表也不用：只合成整句、不串接（行爲與舊版一致）。")]
 	public partial Task<nil> WordByWord_Disabled_KeepsLegacyPath(obj? O);
+
+	[Doc($$"""
+	TtsLang 覆蓋語音口音（2026-12-24）：逐詞的單詞段與整句段用 TtsLang（如 es-ES）、
+	釋義段用 GlossLanguage；任何合成請求不得落到裸 Language。es 特例：
+	gTTS 的 `tl=es` 實測是拉美音，`tl=es-ES` 纔是卡斯蒂利亞（cero 一詞聽感裁決）。
+	""")]
+	public partial Task<nil> TtsLang_OverridesSpeechLang(obj? O);
+
+	[Doc("TtsLang 留空：語音代碼退回 Language，行爲與舊版完全一致（向後兼容的釘子）。")]
+	public partial Task<nil> TtsLang_Empty_FallsBackToLanguage(obj? O);
 }
